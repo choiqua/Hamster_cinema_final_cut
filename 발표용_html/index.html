@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>햄스터 영화관</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/space.css">
+<link rel="stylesheet" href="css/hall1.css">
+<link rel="stylesheet" href="css/hall2.css">
+<link rel="stylesheet" href="css/hall3.css">
+<link rel="stylesheet" href="css/cinema.css">
+<script>document.documentElement.classList.toggle('still', /[?&]still\b/.test(location.search))</script>
+</head>
+<body>
+<!-- 1920×1080 무대. 화면 크기에 맞춰 통째로 커지고 작아진다 -->
+<main id="stage">
+
+  <!-- 로비. 포스터의 data-state는 dark, lit, closed. 상영이 끝나기 전에는 까맣고, 마우스를 올리면 실루엣만 보인다 -->
+  <div id="lobby">
+    <div class="wall"></div>
+    <div class="floor"></div>
+    <h1 class="sign"><span>HAMSTER CINEMA</span></h1>
+    <button class="poster" data-hall="1" tabindex="-1">
+      <span class="light"></span>
+      <span class="frame"><img src="img/cover.webp" alt=""><i class="shade"></i><i class="silhouette"><img src="img/silhouette1.svg" alt=""></i><b class="ended">상영 종료</b><b class="edge"></b></span>
+      <strong>1관</strong><em>서비스 제시</em><small>다음 상영</small>
+    </button>
+    <button class="poster" data-hall="2" tabindex="-1">
+      <span class="light"></span>
+      <span class="frame"><img src="img/hall2.webp" alt=""><i class="shade"></i><i class="silhouette"><img src="img/silhouette2.svg" alt=""></i><b class="ended">상영 종료</b><b class="edge"></b></span>
+      <strong>2관</strong><em>원발 불명암 진단 보조</em><small>다음 상영</small>
+    </button>
+    <button class="poster" data-hall="3" tabindex="-1">
+      <span class="light"></span>
+      <span class="frame"><img src="img/hall3.webp" alt=""><i class="shade"></i><i class="silhouette"><img src="img/silhouette3.svg" alt=""></i><b class="ended">상영 종료</b><b class="edge"></b></span>
+      <strong>3관</strong><em>모델링</em><small>다음 상영</small>
+    </button>
+  </div>
+
+  <!-- 관에 드나들 때만 보이는 사진. 어두워질 때 들어갈 곳(영사기 불빛, 보드, 팝콘)만 밝게 남는다 -->
+  <div class="photo" data-hall="1"><div class="shot"><img src="img/cover.webp" alt=""><i class="dim"></i></div></div>
+  <div class="photo" data-hall="2"><div class="shot"><img src="img/hall2.webp" alt=""><i class="dim"></i></div></div>
+  <div class="photo" data-hall="3"><div class="shot"><img src="img/hall3.webp" alt=""><i class="dim"></i></div></div>
+  <!-- 관의 입장 영상. 끝 장면이 그 관의 사진과 같으면 사진 속으로 이어지고, data-end="black"이면 검게 끝난 뒤 스크린이 켜진다. 없거나 못 읽으면 사진으로 바로 들어간다 -->
+  <video class="reel" data-hall="1" data-end="black" src="img/hall1_enter.mp4" preload="auto" playsinline></video>
+  <video class="reel" data-hall="2" src="img/hall2_enter.mp4" preload="auto" playsinline></video>
+  <video class="reel" data-hall="3" data-end="black" src="img/hall3_enter.mp4" preload="auto" playsinline></video>
+  <div id="black"></div>
+
+  <!-- 스크린. 여기에 없는 장면은 stage.js가 회색 화면으로 채운다 -->
+  <div id="screen">
+    <!-- 관 안의 머리글과 바닥글. 왼쪽 위(.where)와 출처(.src)는 장면마다 있고, 나머지 글은 data.js의 frame에서 온다 -->
+    <div id="frame"><p class="topic"></p><p class="host"><img src="img/oz.webp" alt="OZ"><span></span></p><p class="team"></p><p class="page"></p></div>
+
+    <!-- 1관. 라벨, 칸, 막대는 js/hall1.js가 채운다 -->
+    <section class="scene" data-scene="1-1">
+      <p class="where"><b>1관 서비스 제시</b>모델</p>
+      <div class="strip"><p>환자 A의 유전자 4,384개</p><svg class="helix" viewBox="0 0 1600 130"></svg><div class="genes"></div></div>
+      <svg class="fan" data-from="1" viewBox="0 0 1600 160"></svg>
+      <div class="labels" data-from="1"></div>
+      <p class="big count" data-from="1">26<small>개</small></p>
+      <p class="what" data-from="1">대회가 정한 암종 라벨<br><span class="sub">이 가운데 하나를 예측</span></p>
+      <p class="keep" data-to="0">빨간 칸은 체세포 변이, WT는 변이 없음</p>
+      <p class="keep" data-from="1">일부 라벨은 서로 겹침 (예: KIPAN 안에 KIRC)</p>
+      <p class="src">출처: 대회 제공 학습 데이터</p>
+    </section>
+
+    <section class="scene" data-scene="1-2">
+      <p class="where"><b>1관 서비스 제시</b>인허가</p>
+      <div class="devices"></div>
+      <p class="screen">FDA</p>
+      <div class="line-names" data-to="2" aria-hidden="true"></div>
+      <p class="seats" data-from="1" data-to="1"><span><i></i>영상의학 1,295</span><span><i></i>그 밖의 분야 414</span></p>
+      <p class="seats" data-from="2" data-to="2"><span><i></i>영상의학 1,295</span><span><i></i>그 밖의 분야 405</span><span><i></i>유전체 9</span></p>
+      <p class="big rate all" data-to="0">1,709<small>건</small></p>
+      <p class="of" data-to="0">허가받은 AI 의료기기<br><span class="sub">FDA 목록 전체</span></p>
+      <p class="other" data-from="1"><b>24.2%</b><span class="sub">영상의학을 뺀 414건</span></p>
+      <p class="big rate" data-from="2">0.5<small>%</small></p>
+      <p class="of" data-from="2">1,709건 가운데 9건<br><span class="sub">유전체 데이터 기반</span></p>
+      <div class="reasons" data-from="3">
+        <p class="label">영상의학보다 인허가가 어려운 이유</p>
+        <div style="--i:0"><i>1</i><b>사람이 판단할 수 없는 답</b><span>영상은 의사의 판독을 보조, 유전체는 답을 새로 제시</span></div>
+        <div style="--i:1"><i>2</i><b>검사 환경과 교란 요인</b><span>장비, 시약, 치료 이력에 따라 달라지는 결과</span></div>
+        <div style="--i:2"><i>3</i><b>확진 절차와의 결합</b><span>조직검사와 전문의 확인 필요</span></div>
+      </div>
+      <p class="keep" data-to="0">칸 하나는 허가받은 AI 의료기기 1건</p>
+      <p class="keep" data-from="1" data-to="2">밝은 칸에도 내시경처럼 영상을 읽는 기기가 일부 있음</p>
+      <p class="keep" data-from="3">세 가지 이유는 팀이 정리</p>
+      <p class="src">출처: FDA AI 의료기기 목록 (2026-09-30까지), FDA P260005 심사 요약</p>
+    </section>
+
+    <section class="scene" data-scene="1-3">
+      <p class="where"><b>1관 서비스 제시</b>허가 사례</p>
+      <div class="years">
+        <div class="past"><b>Pathwork</b><span>원발 조직 15개 구분</span><span>유전자 발현 검사</span><span>2008년 허가 (K080896)</span></div>
+        <div class="now" data-from="1"><b>2026년 12월 15일<em>Galleri FDA 승인</em></b><img src="img/news1.png" alt="뉴스1 기사"><img src="img/news2.png" alt="한국경제 기사"></div>
+      </div>
+      <div class="ours" data-from="2"><b>우리 제안</b><p>이미 암이 확인된 환자</p><p>이미 받은 변이 검사 결과의 재사용</p></div>
+      <p class="keep" data-to="0">원발 조직 추정을 돕는 검사</p>
+      <p class="keep" data-from="1">Galleri는 변이가 아니라 혈액 속 DNA의 메틸화를 읽는 암 선별 검사</p>
+      <p class="src" data-to="0">출처: FDA 510(k) K080896</p>
+      <p class="src" data-from="1">출처: FDA 510(k), FDA 발표문 (2026-12-15), 뉴스1·한국경제 (2026-12-16)</p>
+    </section>
+
+    <section class="scene" data-scene="1-4">
+      <p class="where"><b>1관 서비스 제시</b>특이도</p>
+      <div class="two" data-to="0">
+        <p class="label">참고: Galleri의 두 전략</p>
+        <div style="--i:0"><b>높은 특이도</b><strong>99.85%</strong><span>건강한 사람의<br>잘못된 양성 최소화</span></div>
+        <div style="--i:1"><b>확진이 아닌 보조</b><strong>보조 선별 검사</strong><span>기존 암 검진에 더하고<br>양성이면 확진 검사로 연결</span></div>
+      </div>
+      <p class="head" data-from="1">특이도가 중요한 암종</p>
+      <div class="bars" data-from="1"></div>
+      <p class="risk" data-from="1">다른 암을 이 암으로 잘못 짚으면 맞지 않는 치료의 부작용 위험</p>
+      <p class="keep" data-to="0">특이도 99.85%일 때 민감도 35.0%</p>
+      <p class="keep" data-from="1">1위 예측 기준 특이도. 후보 3개를 내면 81.7~94.5%. 암종 선정은 팀 판단</p>
+      <p class="src" data-to="0">출처: FDA P260005 심사 요약</p>
+      <p class="src" data-from="1">출처: NCI PDQ, MSD 매뉴얼, 최종 모델의 교차검증 예측</p>
+    </section>
+
+    <section class="scene" data-scene="1-5">
+      <p class="where"><b>1관 서비스 제시</b>세 방안</p>
+      <div class="plan p1"><img src="img/plan1.svg" alt=""><i>1</i><b>원발 불명암<br>진단 보조</b><span>원래 암종 후보 제시</span></div>
+      <div class="plan p2"><img src="img/plan2.svg" alt=""><i>2</i><b>변이 분석<br>결과 화면</b><span>후보와 근거 표시</span></div>
+      <div class="plan p3"><img src="img/plan3.svg" alt=""><i>3</i><b>예측 보류<br>장치</b><span>낮은 점수의 예측 보류</span></div>
+      <p class="keep">확진이 아닌 보조, 아직 개발하지 않은 제안</p>
+      <p class="src">출처: 팀 제안</p>
+    </section>
+
+    <section class="scene" data-scene="1-6">
+      <p class="where"><b>1관 서비스 제시</b>방안 1</p>
+      <div class="plan p1"><img src="img/plan1.svg" alt=""><i>1</i><b>원발 불명암<br>진단 보조</b><span>원래 암종 후보 제시</span></div>
+      <div class="facts">
+        <div style="--i:0"><p class="big">0.7<small>%</small></p><p>국내 암 등록 중 원발 불명암<br><span class="sub">2017년</span></p></div>
+        <div style="--i:1"><p class="big">27.3<small>%</small></p><p>5년 상대생존율<br><span class="sub">2013~2017년</span></p></div>
+      </div>
+      <p class="keep">확진이 아닌 보조, 아직 개발하지 않은 제안</p>
+      <p class="src">출처: Boo et al. Cancer Epidemiology 2021 (중앙암등록자료)</p>
+    </section>
+
+    <section class="scene" data-scene="1-7">
+      <p class="where"><b>1관 서비스 제시</b>방안 2</p>
+      <p class="label"><i>2</i>변이 분석 결과 화면</p>
+      <div class="report1"><p>환자 A<span>제안 화면</span></p><div class="rows"></div>
+        <p class="ev">참고 변이<span>TP53 E285K</span></p><p class="ev">변이 목록이 같은 학습 사례<span>0건</span></p></div>
+      <div class="parts" data-from="1">
+        <div style="--i:0"><b>후보와 점수</b><span>모델 출력을 그대로 표시, 점수는 확률 아님</span></div>
+        <div style="--i:1"><b>참고 변이</b><span>팀이 고른 예시, 자동 표시는 추가 개발</span></div>
+        <div style="--i:2"><b>같은 학습 사례</b><span>이번에 만든 조회 코드로 검색</span></div>
+      </div>
+      <p class="keep">아직 개발하지 않은 제안. 대회 학습 사례로 만든 예시, 점수는 확률 아님</p>
+      <p class="src">출처: 최종 모델의 교차검증 예측</p>
+    </section>
+
+    <section class="scene" data-scene="1-8">
+      <p class="where"><b>1관 서비스 제시</b>방안 3</p>
+      <div class="hold" data-to="1">
+        <p class="label"><i>3</i>예측 보류 장치</p>
+        <div class="hundred"></div>
+        <p class="over"><span>기준값 이상</span><br><b>후보 3개 제시</b></p>
+        <p class="under"><span>기준값 미만</span><br><b>후보 보류</b></p>
+      </div>
+      <div class="gain" data-from="1" data-to="1">
+        <p class="sub">보류 20%에서 적중률</p>
+        <p class="big">83.2<small>%</small></p>
+        <p>보류 전 76.4%</p>
+        <p class="loss"><span>비용</span><br>맞는 후보도 함께<br>가려질 수 있음</p>
+      </div>
+      <div class="plan pick" data-from="2"><img src="img/plan1.svg" alt=""><i>1</i><b>원발 불명암<br>진단 보조</b><span>원래 암종 후보 제시</span><em>2관에서 구체화</em></div>
+      <p class="keep" data-to="1">아직 개발하지 않은 제안. 20%는 설명용 예시</p>
+      <p class="keep" data-from="2">확진이 아닌 보조, 아직 개발하지 않은 제안</p>
+      <p class="src" data-to="1">출처: 최종 모델의 교차검증 예측</p>
+      <p class="src" data-from="2">출처: 팀 제안</p>
+    </section>
+
+    <!-- 2관. data-from: 이 박자부터 보임, data-to: 이 박자까지만 보임 (0부터) -->
+    <section class="scene" data-scene="2-1">
+      <p class="where"><b>2관 진단 보조</b>대상 환자</p>
+      <svg class="body" viewBox="0 0 290 286">
+        <g class="figure" fill="#3A3230" stroke="#3A3230" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="88" cy="26" r="21" stroke="none"/><path d="M79 44H97V62H79Z" stroke="none"/>
+          <path d="M50 70C75.3 59.3 100.7 59.3 126 70L119 150C118.3 172.7 120 191.3 124 206H52C56 191.3 57.7 172.7 57 150Z" stroke-width="6"/>
+          <path d="M48 78 34 136 28 190M128 78 142 136 148 190" stroke-width="19" fill="none"/>
+          <path d="M71 206 69 284M105 206 107 284" stroke-width="31" stroke-linecap="butt" fill="none"/>
+        </g>
+        <g class="found" style="--i:0"><circle class="ring" cx="105" cy="90" r="8"/><circle cx="105" cy="90" r="8"/></g>
+        <g class="found" style="--i:1"><circle class="ring" cx="72" cy="122" r="10"/><circle cx="72" cy="122" r="10"/></g>
+        <path class="lead" d="M116 90H172"/>
+        <g data-from="1" class="unknown">
+          <circle cx="108" cy="146" r="12"/><path d="M104 143a4 4 0 1 1 5.5 3.7q-1.5.8-1.5 3"/><circle class="dot" cx="108" cy="153.3" r="1.4"/>
+          <circle cx="80" cy="172" r="12"/><path d="M76 169a4 4 0 1 1 5.5 3.7q-1.5.8-1.5 3"/><circle class="dot" cx="80" cy="179.3" r="1.4"/>
+          <path class="lead" d="M123 146H172"/>
+        </g>
+      </svg>
+      <p class="tag t1">발견된 전이</p>
+      <p class="tag t2" data-from="1">처음 생긴 부위<br>불분명</p>
+      <div class="right only" data-from="1" data-to="1">
+        <p class="big">25%</p>
+        <p>검사가 원발 하나를 가리킨 비율</p>
+        <p class="sub">원발 부위 불명암, 진단 정확도 아님</p>
+      </div>
+      <div class="right who" data-from="2">
+        <p class="label">제안 대상</p>
+        <p style="--i:0">전이암 환자</p>
+        <p style="--i:1">초기 검사 뒤에도<br>원발이 불분명</p>
+        <p style="--i:2">기존 유전자<br>검사 결과 보유</p>
+      </div>
+      <p class="keep">위치는 설명용 예시</p>
+      <p class="src">출처: OncoNPC 논문, NCI PDQ (2025-05-07)</p>
+    </section>
+
+    <section class="scene" data-scene="2-2">
+      <p class="where"><b>2관 진단 보조</b>자리와 흐름</p>
+      <div class="care" data-to="1">
+        <i class="rail"></i>
+        <div class="stage" style="--i:0"><img src="img/stage1.svg" alt=""><i></i><b>원발 미상<br>악성 종양</b><span>전이 발견, 원발 모름</span></div>
+        <div class="stage" style="--i:1"><img src="img/stage2.svg" alt=""><i></i><b>1차 검사</b><span>영상, 혈액, 조직검사</span></div>
+        <div class="stage" style="--i:2"><img src="img/stage3.svg" alt=""><i></i><b>잠정 원발<br>부위 불명암</b><span>1차 검사 뒤에도 불명</span></div>
+        <div class="stage ours" style="--i:3"><img src="img/stage4.svg" alt=""><i></i><b>2차 특수 검사</b><span>전문가 검토, 추가 검사</span></div>
+        <div class="stage" style="--i:4"><img src="img/stage5.svg" alt=""><i></i><b>확정 원발<br>부위 불명암</b><span>모든 검사 뒤에도 불명</span></div>
+      </div>
+      <i class="drop" data-from="1" data-to="1"></i>
+      <p class="offer" data-from="1">감별 후보 제시<small>팀 제안</small></p>
+      <p class="reuse" data-from="1" data-to="1">이미 받은 검사 결과의 재사용</p>
+      <div class="flow" data-from="2">
+        <p class="span s1">시스템</p><p class="span s2">의료진</p>
+        <div class="step new" style="--i:0"><i>1</i><b>입력 확인</b><span>통과<br>또는 중단</span><em>개발 예정</em></div>
+        <div class="step" style="--i:1"><i>2</i><b>표기 정규화</b><span>정리된<br>변이 목록</span><em>구현</em></div>
+        <div class="step" style="--i:2"><i>3</i><b>모델</b><span>암종 라벨<br>26개 점수</span><em>구현</em></div>
+        <div class="step new" style="--i:3"><i>4</i><b>보고서</b><span>후보 3개<br>또는 보류</span><em>화면 제안</em></div>
+        <div class="step new" style="--i:4"><i>5</i><b>병리 전문의<br>검토</b><span>추가 검사<br>방향 의견</span><em>협의 필요</em></div>
+        <div class="step" style="--i:5"><i>6</i><b>다학제팀<br>논의</b><span>진단과<br>치료 결정</span><em>기존 절차</em></div>
+        <p class="legend"><i class="new"></i>팀이 제안하는 단계<i></i>이번에 구현했거나 이미 있는 단계</p>
+      </div>
+      <p class="keep" data-to="1">감별 후보 제시는 팀 제안이며 NICE 지침의 권고가 아님</p>
+      <p class="keep" data-from="2">팀 제안이며 NICE의 권고가 아님. 병원 검사 패널은 호환성 검증 전</p>
+      <p class="src" data-to="1">출처: NICE CG104 진료 단계, 그림은 팀 제작</p>
+      <p class="src" data-from="2">출처: 팀 제안</p>
+    </section>
+
+    <section class="scene report" data-scene="2-3">
+      <p class="where"><b>2관 진단 보조</b>환자 A</p>
+      <div class="paper" data-patient="A"></div>
+      <div class="aside"></div>
+      <p class="keep">제안 화면. 대회 학습 사례로 만든 모의 시연, 점수는 확률 아님</p>
+      <p class="src">출처: V-213z(모델 6개 결합)의 교차검증 예측</p>
+    </section>
+
+    <section class="scene report" data-scene="2-4">
+      <p class="where"><b>2관 진단 보조</b>환자 B</p>
+      <div class="paper ghost" data-patient="A"></div>
+      <div class="paper" data-patient="B"></div>
+      <div class="aside"></div>
+      <p class="keep">제안 화면. 대회 학습 사례로 만든 모의 시연, 점수는 확률 아님</p>
+      <p class="src">출처: V-213z(모델 6개 결합)의 교차검증 예측</p>
+    </section>
+
+    <section class="scene report" data-scene="2-5">
+      <p class="where"><b>2관 진단 보조</b>환자 C</p>
+      <div class="paper ghost" data-patient="B"></div>
+      <div class="paper" data-patient="C"></div>
+      <div class="aside"></div>
+      <p class="keep">제안 화면. 대회 학습 사례로 만든 모의 시연, 점수는 확률 아님</p>
+      <p class="src">출처: V-213z(모델 6개 결합)의 교차검증 예측</p>
+    </section>
+
+    <section class="scene" data-scene="2-6">
+      <p class="where"><b>2관 진단 보조</b>보류율</p>
+      <div class="cells"></div>
+      <i class="mini a"></i><i class="mini b"></i><i class="mini c"></i>
+      <p class="legend"><i class="cell hit"></i>적중<i class="cell miss"></i>틀림<i class="cell held"></i>보류<span>칸 하나는 사례 1%</span></p>
+      <div class="rates"></div>
+      <p class="big accuracy"></p>
+      <p class="what">후보 3개 적중률</p>
+      <p class="cost"><span>비용: 보류된 적중</span><b class="heldHit"></b></p>
+      <dl><div><dt>보류된 오류</dt><dd class="heldMiss"></dd></div><div><dt>틀린 후보</dt><dd class="wrong"></dd></div><div><dt>기준값</dt><dd class="threshold"></dd></div></dl>
+      <p class="keep">점수가 낮은 아래 칸부터 보류. 맞는 후보도 보류되는 비용이 있고, 임상 권장값 아님</p>
+      <p class="src">출처: 최종 모델의 교차검증 모의실험</p>
+    </section>
+
+    <!-- 3관. 점, 칸, 도식은 js/hall3.js가 채운다 -->
+    <section class="scene" data-scene="3-1">
+      <p class="where"><b>3관 모델링</b>적은 단서</p>
+      <div class="first" data-to="0">
+        <p class="big">14<small>개</small></p>
+        <p class="what">변이가 기록된 유전자 수의 중앙값<br><span class="sub">유전자 4,384개 가운데</span></p>
+      </div>
+      <div class="field" data-to="0"></div>
+      <div class="seeds" data-to="0"></div>
+      <div class="second" data-from="1">
+        <p class="big">87<small>%</small></p>
+        <p>학습 구간에 없던<br>유전자와 변이의 조합</p>
+        <p class="way" style="--i:0"><span>처음 보는 변이</span><b>온톨로지로 묶어 읽기</b></p>
+        <p class="way" style="--i:1"><span>변이 없는 유전자 154개</span><b>언어모델로 뜻 빌리기</b></p>
+      </div>
+      <div class="unseen" data-from="1"></div>
+      <p class="keep" data-to="0">점의 자리는 설명용</p>
+      <p class="keep" data-from="1">초록은 학습에 없던 조합, 회색은 학습에서 본 조합</p>
+      <p class="src" data-to="0">출처: 대회 제공 학습 데이터</p>
+      <p class="src" data-from="1">출처: 대회 제공 학습 데이터, 5등분 교차검증</p>
+    </section>
+
+    <section class="scene" data-scene="3-2">
+      <p class="where"><b>3관 모델링</b>네 계층</p>
+      <svg class="rings" viewBox="0 0 840 840"></svg>
+      <div class="tier" data-to="0"><p class="name"><i>1</i>정확한 변이</p><p class="big">12<small>명</small></p></div>
+      <div class="tier" data-from="1" data-to="1"><p class="name"><i>2</i>가까운 자리</p><p class="big">360<small>명</small></p></div>
+      <div class="tier" data-from="2" data-to="2"><p class="name"><i>3</i>유전자와 변이 종류</p><p class="big">1,299<small>명</small></p></div>
+      <div class="tier" data-from="3"><p class="name"><i>4</i>유전자 안의 분포</p><p class="big">1,770<small>명</small></p></div>
+      <p class="refer">참고할 학습 환자</p>
+      <svg class="how" data-to="0" viewBox="0 0 640 170"><rect class="box" x="2" y="40" width="300" height="84"/><text x="152" y="96">TP53 E285K</text></svg>
+      <svg class="how" data-from="1" data-to="1" viewBox="0 0 640 170"><path class="gene" d="M0 60H640"/><rect class="near" x="130" y="36" width="380" height="48"/><g class="dots"><circle cx="180" cy="60" r="11"/><circle cx="238" cy="60" r="11"/><circle cx="276" cy="60" r="11"/><circle cx="392" cy="60" r="11"/><circle cx="466" cy="60" r="11"/></g><circle class="me" cx="320" cy="60" r="16"/><text x="320" y="140">앞뒤 15개 자리</text></svg>
+      <svg class="how" data-from="2" data-to="2" viewBox="0 0 640 170"><rect class="box" x="2" y="40" width="190" height="84"/><text x="97" y="96">TP53</text><text x="228" y="96">+</text><rect class="box" x="264" y="40" width="330" height="84"/><text x="429" y="96">아미노산 치환</text></svg>
+      <svg class="how" data-from="3" viewBox="0 0 640 170"><path class="gene" d="M0 60H290M350 60H640"/><g class="dots"><circle cx="105" cy="60" r="11"/><circle cx="122" cy="60" r="11"/><circle cx="139" cy="60" r="11"/><circle cx="156" cy="60" r="11"/><circle cx="173" cy="60" r="11"/><circle cx="190" cy="60" r="11"/><circle cx="362" cy="60" r="11"/><circle cx="415" cy="60" r="11"/><circle cx="468" cy="60" r="11"/><circle cx="521" cy="60" r="11"/><circle cx="574" cy="60" r="11"/><circle cx="627" cy="60" r="11"/></g><text x="145" y="140">한곳에 몰림</text><text x="495" y="140">고르게 퍼짐</text></svg>
+      <p class="keep">환자 A의 TP53 E285K 예시. 원의 넓이는 환자 수에 비례</p>
+      <p class="src">출처: 팀 설계, 환자 수는 대회 학습 데이터에서 집계</p>
+    </section>
+
+    <section class="scene" data-scene="3-3">
+      <p class="where"><b>3관 모델링</b>독이 든 성배</p>
+      <div class="case" data-to="0">
+        <div class="pic"><div class="path334"></div><p>경로 유전자 334개 중 150개 없음</p></div>
+        <div class="say"><p class="name"><i>1</i>문헌의 발암 경로로 묶기</p><p class="bad">경로 유전자의 45%가<br>데이터에 없음</p><p class="fix">데이터 안의 네 계층만 사용</p></div>
+      </div>
+      <div class="case" data-from="1" data-to="1">
+        <div class="pic chips"><p class="kept"><b>R16H</b>남음</p><p><b>R43H</b></p><p><b>R136H</b></p><p class="lost"><b>R175H</b>사라짐</p></div>
+        <div class="say"><p class="name"><i>2</i>번호순으로 대표 고르기</p><p class="bad">잘 알려진 대표 변이가<br>사라짐</p><p class="fix">많이 나온 번호로 선택</p></div>
+      </div>
+      <div class="case" data-from="2">
+        <div class="pic piles"><div class="core"></div><div class="pile"></div><p class="l1">핵심 1개</p><p class="l2">배경 여러 개의 합</p></div>
+        <div class="say"><p class="name"><i>3</i>모든 증거를 더하기</p><p class="bad">배경 변이의 합이<br>핵심을 덮음</p><p class="fix">상위 증거만 반영</p></div>
+      </div>
+      <p class="keep">설명용 그림. 묶기는 유지하고 신호를 지우는 부분만 고친 뒤 채용</p>
+      <p class="src">출처: 팀 실험 기록, Cell 2018 (10대 발암 경로)</p>
+    </section>
+
+    <section class="scene" data-scene="3-4">
+      <p class="where"><b>3관 모델링</b>세 장치</p>
+      <div class="rain" data-to="0"></div>
+      <p class="line" data-to="0">배경 변이가 쏟아져도 남는 핵심 변이</p>
+      <i class="core c1"><b data-from="1">1</b></i><i class="core c2"><b data-from="2">2</b></i><i class="core c3"><b data-from="3">3</b></i>
+      <div class="device d1" data-from="1"><p class="name">상위 증거만 반영</p><svg viewBox="0 0 500 300"></svg><p>점수 합의 폭주 방지</p><em>트랜스포머 1개</em></div>
+      <div class="device d2" data-from="2"><p class="name">배경을 섞은 학습</p><svg viewBox="0 0 500 300"></svg><p>변이가 많은 환자 대비</p><em>표 모델 5개</em></div>
+      <div class="device d3" data-from="3"><p class="name">같은 예측을 요구</p><svg viewBox="0 0 500 300"></svg><p>배경에 흔들리는 예측 억제</p><em>트랜스포머 2개</em></div>
+      <p class="keep">설명용 그림. 초록은 핵심 변이와 상위 증거, 회색은 배경 변이</p>
+      <p class="src">출처: 팀 설계</p>
+    </section>
+
+    <section class="scene" data-scene="3-5">
+      <p class="where"><b>3관 모델링</b>두 언어모델</p>
+      <div class="lead" data-to="0"><small>언어모델 1 BiomedBERT</small><p>유전자 이름의 뜻 빌리기</p></div>
+      <div class="lead" data-from="1" data-to="1"><small>두 모델을 잇는 단위</small><p>변이 하나 = 토큰 하나</p></div>
+      <div class="lead" data-from="2"><small>언어모델 2 구조화 도메인 트랜스포머</small><p>변이 조합으로 예측</p></div>
+      <div class="names" data-to="0">
+        <p class="cap"><span>옛 이름</span><span>바뀐 이름</span><span>새 이름에 담긴 뜻</span></p>
+        <p style="--i:0"><code>WHSC1</code><b>NSD2</b><span>하는 일</span></p>
+        <p style="--i:1"><code>GPR124</code><b>ADGRA2</b><span>유전자 계열</span></p>
+        <p style="--i:2"><code>FAM46C</code><b>TENT5C</b><span>정식 이름</span></p>
+      </div>
+      <p class="why" data-to="0">학습 환자에게 변이가 없던 유전자의 단서</p>
+      <div class="dims" data-from="1" data-to="1"><p class="d1"><b>BiomedBERT</b><span>이름의 뜻 64차원</span></p><p class="d2"><b>동시 변이 통계</b><span>함께 변이된 유전자 64차원</span></p></div>
+      <i class="link" data-from="1" data-to="1"></i>
+      <div class="token" data-from="1" data-to="1">
+        <p class="title">TP53 R175H</p>
+        <p style="--i:0"><span>유전자</span>128차원</p><p style="--i:1"><span>반복 변이</span>R175H</p><p style="--i:2"><span>가까운 자리</span>앞뒤 15개</p>
+        <p style="--i:3"><span>단백질 위치</span>20구간 중 위치</p><p style="--i:4"><span>아미노산</span>R → H</p><p style="--i:5"><span>암종별 증거</span>학습 구간 점수</p>
+      </div>
+      <svg class="attend" data-from="2" viewBox="0 0 1600 540"></svg>
+      <p class="compare" data-from="2">변이끼리 서로 비교</p>
+      <p class="score" data-from="2">암종 라벨 26개 점수</p>
+      <p class="keep" data-to="0">환자 정보와 이름 변경표는 모델에 넣지 않음</p>
+      <p class="keep" data-from="1">BiomedBERT는 유전자의 뜻만 제공, 예측은 트랜스포머가 담당</p>
+      <p class="src" data-to="0">출처: HGNC (2026-12-21), Bruford et al. Nature Genetics 2020</p>
+      <p class="src" data-from="1">출처: 팀 설계</p>
+    </section>
+
+    <section class="scene" data-scene="3-6">
+      <p class="where"><b>3관 모델링</b>최종 모델</p>
+      <div class="kinds"></div>
+      <svg class="gather" data-from="1" viewBox="0 0 220 800"></svg>
+      <div class="sum" data-from="1"><p class="big">18<small>개</small></p><p>하나로 결합</p></div>
+      <p class="keep">Cat은 CatBoost. V-166 때의 구성</p>
+      <p class="src">출처: 팀 구현 (V-166 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-7">
+      <p class="where"><b>3관 모델링</b>쓰지 않은 아이디어</p>
+      <div class="ideas">
+        <div style="--i:0"><i>X</i><b>BiomedBERT<br>전체 재학습</b><svg viewBox="0 0 312 170"><circle class="y" cx="100" cy="85" r="80"/><text x="100" y="95">모델</text><circle class="g" cx="250" cy="85" r="36"/><text x="250" y="95">환자</text></svg><p>학습 환자가 적어<br>과적합</p><em>고정, 이름의 뜻만</em></div>
+        <div style="--i:1"><i>X</i><b>문헌 발암<br>경로 묶기</b><svg viewBox="0 0 312 170"><circle class="ring0" cx="156" cy="85" r="66"/><circle class="ring1" cx="156" cy="85" r="66" pathLength="100"/><text class="w" x="156" y="95">45%</text></svg><p>데이터에 없는<br>유전자</p><em>데이터 안의 네 계층</em></div>
+        <div style="--i:2"><i>X</i><b>동의 변이<br>제거</b><svg class="syn" viewBox="0 0 312 170"></svg><p>약한 신호도<br>함께 사라짐</p><em>동의 변이 유지</em></div>
+        <div style="--i:3"><i>X</i><b>더 긴 입력의<br>언어모델</b><svg viewBox="0 0 312 170"><rect class="o" x="2" y="4" width="146" height="56"/><text class="w" x="75" y="42">기존 모델</text><rect class="o" x="164" y="4" width="146" height="56"/><text class="w" x="237" y="42">긴 입력</text><path class="o" d="M75 62 130 106M237 62 182 106"/><rect class="r" x="70" y="108" width="172" height="58"/><text class="w" x="156" y="147">같은 오답</text></svg><p>틀리는 환자가<br>겹침</p><em>기존 길이 유지</em></div>
+      </div>
+      <div class="rule" data-from="1"><p>최근 실험의 채용 조건<b>검증 구간 30개 중 20개 이상에서 개선</b></p><div class="folds"></div></div>
+      <p class="keep">조건은 실행 전에 정하고, 결과를 본 뒤 낮추지 않음</p>
+      <p class="src">출처: 팀 실험 기록</p>
+    </section>
+
+    <!-- ===== [붙임 2] 여기부터 movie index.html에 붙임: 3관 온톨로지와 양변환 계산기, 장면 16개 ===== -->
+    <section class="scene" data-scene="3-a1">
+      <p class="where"><b>3관 모델링</b>두 가지 과제</p>
+      <div class="task t1"><p class="name"><i>1</i>위험한 오진</p><svg viewBox="0 0 760 330"><rect class="real" x="2" y="70" width="270" height="170"/><text class="w" x="137" y="168">혈액암</text><path class="wrong" d="M296 155H452M428 129 456 155 428 181"/><rect class="said" x="482" y="70" width="270" height="170"/><text class="w" x="617" y="168">고형암</text><text x="137" y="286">실제</text><text x="617" y="286">예측</text></svg><p>목숨이 걸린 암종 혼동</p><p class="plate">온톨로지</p></div>
+      <div class="task t2" data-from="1"><p class="name"><i>2</i>처음 보는 변이</p><p class="big">87<small>%</small></p><p>학습에 없던 유전자와 변이의 조합</p><p class="plate">양변환 계산기</p></div>
+      <p class="keep">왼쪽 그림은 설명용</p>
+      <p class="src">출처: 대회 제공 학습 데이터, 5등분 교차검증</p>
+    </section>
+
+    <section class="scene" data-scene="3-a2">
+      <p class="where"><b>3관 모델링</b>온톨로지</p>
+      <div class="head" data-to="1">낱개를 묶고, 묶음끼리 이은 지도</div>
+      <div class="head" data-from="2">위험한 혼동 네 가지</div>
+      <p class="tot" data-from="2">모두에게 답하면<b>604건</b></p>
+      <svg class="tree v" data-to="1" viewBox="0 0 760 560"><path class="join" d="M380 124V160"/><path class="join" d="M380 264V300"/><path class="join" d="M380 404V440"/><rect x="230" y="20" width="300" height="104" fill="#EDB02D"/><text class="k" x="380" y="86">정확한 변이</text><rect x="160" y="160" width="440" height="104" fill="#2FA866"/><text class="k" x="380" y="226">가까운 자리</text><rect x="80" y="300" width="600" height="104" fill="#1c6e43"/><text class="w" x="380" y="366">유전자와 변이 종류</text><rect x="2" y="440" width="756" height="104" fill="#10402a"/><text class="w" x="380" y="506">유전자</text></svg>
+      <p class="use v" data-to="1">처음 보는 변이 읽기</p>
+      <svg class="tree c" data-from="1" data-to="1" viewBox="0 0 760 560"><path class="join" d="M380 124V172H119V230"/><path class="join" d="M119 334V382M55 440V382H179V440"/><path class="join" d="M380 124V172H376V230"/><path class="join" d="M376 334V382M300 440V382H433V440"/><path class="join" d="M380 124V172H636V230"/><path class="join" d="M636 334V382M572 440V382H699V440"/><rect x="210" y="20" width="340" height="104" fill="#EDB02D"/><text class="k" x="380" y="86">암종 26개</text><rect x="34" y="230" width="170" height="104" fill="#1c6e43"/><text class="w" x="119" y="296">신장</text><rect x="291" y="230" width="170" height="104" fill="#1c6e43"/><text class="w" x="376" y="296">뇌</text><rect x="551" y="230" width="170" height="104" fill="#1c6e43"/><text class="w" x="636" y="296">혈액</text><rect x="0" y="440" width="110" height="104" fill="#1f1b1c"/><text x="55" y="502">KIRC</text><rect x="121" y="440" width="116" height="104" fill="#1f1b1c"/><text x="179" y="502">KIPAN</text><rect x="248" y="440" width="104" height="104" fill="#1f1b1c"/><text x="300" y="502">LGG</text><rect x="363" y="440" width="140" height="104" fill="#1f1b1c"/><text x="433" y="502">GBMLGG</text><rect x="514" y="440" width="116" height="104" fill="#1f1b1c"/><text x="572" y="502">LAML</text><rect x="641" y="440" width="116" height="104" fill="#1f1b1c"/><text x="699" y="502">DLBC</text></svg>
+      <p class="use c" data-from="1" data-to="1">위험한 혼동 가르기</p>
+      <p class="keep" data-to="0">아래로 갈수록 넓은 묶음, 참고할 환자가 많아짐</p>
+      <p class="keep" data-from="1" data-to="1">암종 26개 가운데 6개만 표시</p>
+      <div class="dz" data-from="2"><div class="dr" style="--i:0;--n:132"><p class="nm"><b>혈액암</b><span>LAML · DLBC</span></p><em>↔<small>뒤바꿈</small></em><p><b>고형암</b></p><strong>132<small>건</small></strong><i></i></div><div class="dr" style="--i:1;--n:176"><p class="nm"><b>뇌종양</b><span>LGG · GBMLGG</span></p><em>↔<small>뒤바꿈</small></em><p><b>뇌 밖의 암</b></p><strong>176<small>건</small></strong><i></i></div><div class="dr" style="--i:2;--n:206"><p><b>다른 암</b></p><em>→<small>낮춰 부름</small></em><p class="nm"><b>갑상선암 · 전립선암</b><span>THCA · PRAD</span></p><strong>206<small>건</small></strong><i></i></div><div class="dr" style="--i:3;--n:90"><p class="nm"><b>생식세포종양 · 갈색세포종</b><span>TGCT · PCPG</span></p><em>→<small>놓침</small></em><p><b>다른 암</b></p><strong>90<small>건</small></strong><i></i></div></div>
+      <p class="keep" data-from="2">팀이 세운 작업 기준, 임상 검토 전</p>
+      <p class="src" data-to="1">출처: 팀 설계</p>
+      <p class="src" data-from="2">출처: 학습 데이터 교차검증 (V-213z 기준), 팀 작업 기준</p>
+    </section>
+
+    <section class="scene" data-scene="3-a3">
+      <p class="where"><b>3관 모델링</b>혼동의 네 단계</p>
+      <div class="lv l0" style="top:130px"><i>0</i><b>포함 관계</b><span>투명세포 신장암</span><em>↔</em><span>신장암 전체</span></div>
+      <div class="lv l1" data-from="1" style="top:340px"><i>1</i><b>같은 장기계</b><span>대장암</span><em>↔</em><span>위·식도암</span></div>
+      <div class="lv l2" data-from="2" style="top:550px"><i>2</i><b>다른 장기계</b><span>방광암</span><em>↔</em><span>두경부암</span></div>
+      <div class="lv l3" data-from="3" style="top:760px"><i>3</i><b>위험한 혼동</b><span>백혈병</span><em>↔</em><span>흉선종</span></div>
+      <p class="keep">팀이 세운 작업 기준, 임상 검토 전</p>
+      <p class="src">출처: 팀 작업 기준 (fatal_report.py)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a4">
+      <p class="where"><b>3관 모델링</b>모두에게 답할 때</p>
+      <div class="num" data-to="0"><p class="big">61.0<small>%</small></p><p>26개 암종의 정확도<br><span class="sub">환자 6,201명 모두에게 답함</span></p></div>
+      <div class="num" data-from="1"><p class="big">597<small>건</small></p><p>3단계 위험한 혼동<br><span class="sub">환자 6,201명의 9.6%</span></p></div>
+      <div class="dots"><i class="ok" style="--i:0"></i><i class="ok" style="--i:1"></i><i class="ok" style="--i:2"></i><i class="ok" style="--i:3"></i><i class="ok" style="--i:4"></i><i class="ok" style="--i:5"></i><i class="ok" style="--i:6"></i><i class="ok" style="--i:7"></i><i class="ok" style="--i:8"></i><i class="ok" style="--i:9"></i><i class="ok" style="--i:10"></i><i class="ok" style="--i:11"></i><i class="ok" style="--i:12"></i><i class="ok" style="--i:13"></i><i class="ok" style="--i:14"></i><i class="ok" style="--i:15"></i><i class="ok" style="--i:16"></i><i class="ok" style="--i:17"></i><i class="ok" style="--i:18"></i><i class="ok" style="--i:19"></i><i class="ok" style="--i:20"></i><i class="ok" style="--i:21"></i><i class="ok" style="--i:22"></i><i class="ok" style="--i:23"></i><i class="ok" style="--i:24"></i><i class="ok" style="--i:25"></i><i class="ok" style="--i:26"></i><i class="ok" style="--i:27"></i><i class="ok" style="--i:28"></i><i class="ok" style="--i:29"></i><i class="ok" style="--i:30"></i><i class="ok" style="--i:31"></i><i class="ok" style="--i:32"></i><i class="ok" style="--i:33"></i><i class="ok" style="--i:34"></i><i class="ok" style="--i:35"></i><i class="ok" style="--i:36"></i><i class="ok" style="--i:37"></i><i class="ok" style="--i:38"></i><i class="ok" style="--i:39"></i><i class="ok" style="--i:40"></i><i class="ok" style="--i:41"></i><i class="ok" style="--i:42"></i><i class="ok" style="--i:43"></i><i class="ok" style="--i:44"></i><i class="ok" style="--i:45"></i><i class="ok" style="--i:46"></i><i class="ok" style="--i:47"></i><i class="ok" style="--i:48"></i><i class="ok" style="--i:49"></i><i class="ok" style="--i:50"></i><i class="ok" style="--i:51"></i><i class="ok" style="--i:52"></i><i class="ok" style="--i:53"></i><i class="ok" style="--i:54"></i><i class="ok" style="--i:55"></i><i class="ok" style="--i:56"></i><i class="ok" style="--i:57"></i><i class="ok" style="--i:58"></i><i class="ok" style="--i:59"></i><i class="ok" style="--i:60"></i><i class="risk" style="--i:61"></i><i class="risk" style="--i:62"></i><i class="risk" style="--i:63"></i><i class="risk" style="--i:64"></i><i class="risk" style="--i:65"></i><i class="risk" style="--i:66"></i><i class="risk" style="--i:67"></i><i class="risk" style="--i:68"></i><i class="risk" style="--i:69"></i><i class="risk" style="--i:70"></i><i class="" style="--i:71"></i><i class="" style="--i:72"></i><i class="" style="--i:73"></i><i class="" style="--i:74"></i><i class="" style="--i:75"></i><i class="" style="--i:76"></i><i class="" style="--i:77"></i><i class="" style="--i:78"></i><i class="" style="--i:79"></i><i class="" style="--i:80"></i><i class="" style="--i:81"></i><i class="" style="--i:82"></i><i class="" style="--i:83"></i><i class="" style="--i:84"></i><i class="" style="--i:85"></i><i class="" style="--i:86"></i><i class="" style="--i:87"></i><i class="" style="--i:88"></i><i class="" style="--i:89"></i><i class="" style="--i:90"></i><i class="" style="--i:91"></i><i class="" style="--i:92"></i><i class="" style="--i:93"></i><i class="" style="--i:94"></i><i class="" style="--i:95"></i><i class="" style="--i:96"></i><i class="" style="--i:97"></i><i class="" style="--i:98"></i><i class="" style="--i:99"></i></div>
+      <p class="keep" data-to="0">점 하나가 약 1%. 초록은 맞음, 회색은 틀림</p>
+      <p class="keep" data-from="1">점 하나가 약 1%. 빨강은 틀린 답 가운데 위험한 혼동</p>
+      <p class="src">출처: 학습 데이터 교차검증 (V-213 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a5">
+      <p class="where"><b>3관 모델링</b>임상 모드</p>
+      <div class="cand"><p class="cap">지어낸 환자의 점수</p><div style="--i:0"><b>전립선암</b><span>0.34</span><u style="width:680px"></u></div><div style="--i:1"><b>유방암</b><span>0.30</span><u style="width:600px"></u></div><div style="--i:2"><b>난소암</b><span>0.14</span><u style="width:280px"></u></div></div>
+      <p class="sum" data-from="2">0.34 + 0.30 + 0.14 = <b>0.78</b></p>
+      <div class="gate g1" data-from="1" style="--i:0"><b>확정</b><span>1위 점수 0.984 초과</span></div>
+      <div class="gate g2" data-from="1" style="--i:1"><b>감별</b><span>상위 3개 합 0.70 이상</span></div>
+      <div class="gate g3" data-from="1" style="--i:2"><b>불명</b><span>그 밖, 추가 검사</span></div>
+      <p class="keep">점수는 지어낸 예. 변이 목록이 같은 학습 환자가 있으면 바로 확정</p>
+      <p class="src">출처: 팀 구현 (임상 모드, V-213 기준 문턱)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a6">
+      <p class="where"><b>3관 모델링</b>임상 모드의 결과</p>
+      <div class="part" style="left:160px;width:230px;--i:0"><b>확정</b><p class="pct">14.4%</p><i style="background:#2FA866"></i><p>정확도<br>99.8%</p></div>
+      <div class="part" style="left:390px;width:448px;--i:1"><b>감별</b><p class="pct">28.0%</p><i style="background:#1c6e43"></i><p>후보 3개 적중률<br>94.6%</p></div>
+      <div class="part" style="left:838px;width:922px;--i:2"><b>보류</b><p class="pct">57.6%</p><i style="background:#3a3436"></i><p>답하지 않고<br>추가 검사 권유</p></div>
+      <div class="cmp" data-from="1"><p>모두에게 답함<br><span class="sub">6,201명</span></p><b class="r">604건</b><em>→</em><p>확정만 답함<br><span class="sub">893명</span></p><b class="g">1건</b></div>
+      <p class="keep">확정의 대부분은 같은 변이 목록 조회가 정함. 대회 제출 파일에는 쓰지 않음</p>
+      <p class="src">출처: 학습 데이터 교차검증 (V-213z 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a7">
+      <p class="where"><b>3관 모델링</b>온톨로지로 안 된 것</p>
+      <div class="cards">
+      <div class="card " style="--i:0"><b>장기 먼저<br>고르기</b><p class="m">−0.016</p><p>15칸 가운데<br>0칸에서 개선</p><em>26개를 바로 판정</em></div>
+      <div class="card " style="--i:1"><b>온톨로지 근거로<br>바꾸기</b><p class="m">−0.003</p><p>15칸 가운데<br>2칸에서 개선</p><em>기존 근거 유지</em></div>
+      <div class="card " style="--i:2"><b>제출 모델의<br>오진 차단</b><p class="m">없음</p><p>제출 파일은<br>모두에게 답함</p><em>임상 모드로 분리</em></div>
+      </div>
+      <p class="keep">숫자는 교차검증 Macro F1의 변화</p>
+      <p class="src">출처: 팀 실험 기록 (E-328, 피처온톨로지 설계 5절)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a8">
+      <p class="where"><b>3관 모델링</b>트랜지스터 계산기</p>
+      <div class="head">형식을 바꿔 계산하고, 되돌려 답하는 기계</div>
+      <div class="col k0"><p class="fig">5<small>+</small>3</p><p class="cap">10진수 입력</p></div>
+      <div class="col k1" data-from="1"><svg viewBox="0 0 380 340"><circle class="on" cx="80" cy="80" r="46"/><text class="k" x="80" y="94">1</text><circle class="off" cx="190" cy="80" r="46"/><text class="" x="190" y="94">0</text><circle class="on" cx="300" cy="80" r="46"/><text class="k" x="300" y="94">1</text><text class="plus" x="190" y="186">+</text><circle class="off" cx="80" cy="262" r="46"/><text class="" x="80" y="276">0</text><circle class="on" cx="190" cy="262" r="46"/><text class="k" x="190" y="276">1</text><circle class="on" cx="300" cy="262" r="46"/><text class="k" x="300" y="276">1</text></svg><p class="cap">2진수로 변환</p></div>
+      <div class="col k2" data-from="2"><svg viewBox="0 0 380 340"><circle class="on" cx="47.5" cy="170" r="42"/><text class="k" x="47.5" y="184">1</text><circle class="off" cx="142.5" cy="170" r="42"/><text class="" x="142.5" y="184">0</text><circle class="off" cx="237.5" cy="170" r="42"/><text class="" x="237.5" y="184">0</text><circle class="off" cx="332.5" cy="170" r="42"/><text class="" x="332.5" y="184">0</text></svg><p class="cap">2진수로 계산</p></div>
+      <div class="col k3" data-from="3"><p class="fig out">8</p><p class="cap">10진수로 출력</p></div>
+      <p class="keep">설명용 그림. 켜진 스위치가 1, 꺼진 스위치가 0</p>
+      <p class="src">출처: 발표자가 만든 계산기의 원리</p>
+    </section>
+
+    <section class="scene" data-scene="3-a9">
+      <p class="where"><b>3관 모델링</b>계산기와 모델의 짝</p>
+      <div class="pairs"><p class="cap"><span>트랜지스터 계산기</span><span>우리 모델</span></p>
+      <p class="row"><span>10진수 입력</span><em>=</em><b>유전자 변이 표</b></p>
+      <p class="inrow" data-from="1"><span>2진수로 변환</span><em>=</em><b>변이 토큰, 암종별 근거 26칸</b></p>
+      <p class="inrow" data-from="2"><span>2진수로 계산</span><em>=</em><b>토큰 비교, 근거 더하기</b></p>
+      <p class="row" data-from="3"><span>10진수로 출력</span><em>=</em><b>암종 이름 하나</b></p>
+      </div>
+      <p class="keep">양변환: 들어갈 때 한 번, 나올 때 한 번</p>
+      <p class="src">출처: 팀 구현 (lm_v6, V-213z 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a10">
+      <p class="where"><b>3관 모델링</b>두 가지 변환</p>
+      <div class="conv c1"><p class="name"><i>1</i>변이 하나 = 토큰 하나</p><p class="from">변이 표기</p><em>→</em><div class="to"><span style="--i:0">유전자</span><span style="--i:1">변이 종류</span><span style="--i:2">가까운 자리</span><span style="--i:3">아미노산</span><span style="--i:4">단백질 위치</span></div></div>
+      <div class="conv c2" data-from="1"><p class="name"><i>2</i>학습 정답 = 근거 26칸</p><p class="from">정답 암종</p><em>→</em><div class="cells"><i style="background:#2a2526;--i:0"></i><i style="background:#2a2627;--i:1"></i><i style="background:#2b3b31;--i:2"></i><i style="background:#2b4536;--i:3"></i><i style="background:#2b342d;--i:4"></i><i style="background:#2a2727;--i:5"></i><i style="background:#2a2a28;--i:6"></i><i style="background:#EDB02D;--i:7"></i><i style="background:#2b4938;--i:8"></i><i style="background:#2b4a38;--i:9"></i><i style="background:#2b4234;--i:10"></i><i style="background:#2c553e;--i:11"></i><i style="background:#2c5d41;--i:12"></i><i style="background:#2a2c29;--i:13"></i><i style="background:#2c543d;--i:14"></i><i style="background:#2b332d;--i:15"></i><i style="background:#2a302b;--i:16"></i><i style="background:#2b3f33;--i:17"></i><i style="background:#2a2f2b;--i:18"></i><i style="background:#2c553e;--i:19"></i><i style="background:#2b4535;--i:20"></i><i style="background:#2b4837;--i:21"></i><i style="background:#2c543d;--i:22"></i><i style="background:#2b4536;--i:23"></i><i style="background:#2b3d32;--i:24"></i><i style="background:#2b4033;--i:25"></i></div><p class="note">변이마다 암종 26개 가운데 어디에 많았는지</p></div>
+      <p class="keep">설명용 그림. 근거는 학습 환자의 정답으로만 계산</p>
+      <p class="src">출처: 팀 구현 (lm_v6, V-213 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a11">
+      <p class="where"><b>3관 모델링</b>변환한 형식으로 계산</p>
+      <div class="head">변이끼리 비교하고, 근거를 더함</div>
+      <svg class="calc" viewBox="0 0 1600 720"><g class="arcs"><path d="M60 72C26 72 26 168 60 168"/><path d="M60 168C26 168 26 264 60 264"/><path d="M60 264C26 264 26 360 60 360"/><path d="M60 72C-8 72 -8 264 60 264"/><path d="M60 168C-8 168 -8 360 60 360"/><path d="M60 72C-42 72 -42 360 60 360"/></g><circle class="tok" cx="60" cy="72" r="18"/><text class="lab" x="100" y="86">변이 1</text><rect x="400" y="36" width="40" height="72" fill="#2a2526"/><rect x="446" y="36" width="40" height="72" fill="#2b3b31"/><rect x="492" y="36" width="40" height="72" fill="#2d784f"/><rect x="538" y="36" width="40" height="72" fill="#2c6646"/><rect x="584" y="36" width="40" height="72" fill="#2d6a48"/><rect x="630" y="36" width="40" height="72" fill="#2d784e"/><rect x="676" y="36" width="40" height="72" fill="#2d734c"/><rect x="722" y="36" width="40" height="72" fill="#2d6947"/><rect x="768" y="36" width="40" height="72" fill="#2d6b48"/><rect x="814" y="36" width="40" height="72" fill="#2b332d"/><rect x="860" y="36" width="40" height="72" fill="#2c5d41"/><rect x="906" y="36" width="40" height="72" fill="#2a302c"/><rect x="952" y="36" width="40" height="72" fill="#2a2526"/><rect x="998" y="36" width="40" height="72" fill="#2b3d32"/><rect x="1044" y="36" width="40" height="72" fill="#2a2526"/><rect x="1090" y="36" width="40" height="72" fill="#2c5d41"/><rect x="1136" y="36" width="40" height="72" fill="#2e8856"/><rect x="1182" y="36" width="40" height="72" fill="#2b322d"/><rect x="1228" y="36" width="40" height="72" fill="#2c5d41"/><rect x="1274" y="36" width="40" height="72" fill="#2c5f42"/><rect x="1320" y="36" width="40" height="72" fill="#2a2526"/><rect x="1366" y="36" width="40" height="72" fill="#2a2526"/><rect x="1412" y="36" width="40" height="72" fill="#2a2526"/><rect x="1458" y="36" width="40" height="72" fill="#2a2526"/><rect x="1504" y="36" width="40" height="72" fill="#2c5a40"/><rect x="1550" y="36" width="40" height="72" fill="#2c513b"/><circle class="tok" cx="60" cy="168" r="18"/><text class="lab" x="100" y="182">변이 2</text><rect x="400" y="132" width="40" height="72" fill="#2c6244"/><rect x="446" y="132" width="40" height="72" fill="#2c6646"/><rect x="492" y="132" width="40" height="72" fill="#2a2526"/><rect x="538" y="132" width="40" height="72" fill="#2c6043"/><rect x="584" y="132" width="40" height="72" fill="#2b332d"/><rect x="630" y="132" width="40" height="72" fill="#2a2c29"/><rect x="676" y="132" width="40" height="72" fill="#2c6143"/><rect x="722" y="132" width="40" height="72" fill="#2d744d"/><rect x="768" y="132" width="40" height="72" fill="#2a2526"/><rect x="814" y="132" width="40" height="72" fill="#2b4134"/><rect x="860" y="132" width="40" height="72" fill="#2d744c"/><rect x="906" y="132" width="40" height="72" fill="#2a2526"/><rect x="952" y="132" width="40" height="72" fill="#2c543d"/><rect x="998" y="132" width="40" height="72" fill="#2d784f"/><rect x="1044" y="132" width="40" height="72" fill="#2a2526"/><rect x="1090" y="132" width="40" height="72" fill="#2a2f2b"/><rect x="1136" y="132" width="40" height="72" fill="#2e8e59"/><rect x="1182" y="132" width="40" height="72" fill="#2d6e4a"/><rect x="1228" y="132" width="40" height="72" fill="#2c5c41"/><rect x="1274" y="132" width="40" height="72" fill="#2d784f"/><rect x="1320" y="132" width="40" height="72" fill="#2d6f4a"/><rect x="1366" y="132" width="40" height="72" fill="#2a2e2a"/><rect x="1412" y="132" width="40" height="72" fill="#2a2526"/><rect x="1458" y="132" width="40" height="72" fill="#2d6f4a"/><rect x="1504" y="132" width="40" height="72" fill="#2b3e32"/><rect x="1550" y="132" width="40" height="72" fill="#2c4f3a"/><circle class="tok" cx="60" cy="264" r="18"/><text class="lab" x="100" y="278">변이 3</text><rect x="400" y="228" width="40" height="72" fill="#2c6043"/><rect x="446" y="228" width="40" height="72" fill="#2a2e2a"/><rect x="492" y="228" width="40" height="72" fill="#2c5e42"/><rect x="538" y="228" width="40" height="72" fill="#2d6847"/><rect x="584" y="228" width="40" height="72" fill="#2d754d"/><rect x="630" y="228" width="40" height="72" fill="#2c6646"/><rect x="676" y="228" width="40" height="72" fill="#2a2e2b"/><rect x="722" y="228" width="40" height="72" fill="#2b4435"/><rect x="768" y="228" width="40" height="72" fill="#2a2526"/><rect x="814" y="228" width="40" height="72" fill="#2c593f"/><rect x="860" y="228" width="40" height="72" fill="#2a2526"/><rect x="906" y="228" width="40" height="72" fill="#2a2526"/><rect x="952" y="228" width="40" height="72" fill="#2b4134"/><rect x="998" y="228" width="40" height="72" fill="#2a2c29"/><rect x="1044" y="228" width="40" height="72" fill="#2d714b"/><rect x="1090" y="228" width="40" height="72" fill="#2c5d41"/><rect x="1136" y="228" width="40" height="72" fill="#2e9a5f"/><rect x="1182" y="228" width="40" height="72" fill="#2a2526"/><rect x="1228" y="228" width="40" height="72" fill="#2b4937"/><rect x="1274" y="228" width="40" height="72" fill="#2c6043"/><rect x="1320" y="228" width="40" height="72" fill="#2b372f"/><rect x="1366" y="228" width="40" height="72" fill="#2b4234"/><rect x="1412" y="228" width="40" height="72" fill="#2c5d41"/><rect x="1458" y="228" width="40" height="72" fill="#2a2526"/><rect x="1504" y="228" width="40" height="72" fill="#2c4e3a"/><rect x="1550" y="228" width="40" height="72" fill="#2a2526"/><circle class="tok" cx="60" cy="360" r="18"/><text class="lab" x="100" y="374">변이 4</text><rect x="400" y="324" width="40" height="72" fill="#2a2928"/><rect x="446" y="324" width="40" height="72" fill="#2c4e3a"/><rect x="492" y="324" width="40" height="72" fill="#2d744d"/><rect x="538" y="324" width="40" height="72" fill="#2a2526"/><rect x="584" y="324" width="40" height="72" fill="#2c563e"/><rect x="630" y="324" width="40" height="72" fill="#2a2928"/><rect x="676" y="324" width="40" height="72" fill="#2c503b"/><rect x="722" y="324" width="40" height="72" fill="#2c6646"/><rect x="768" y="324" width="40" height="72" fill="#2a2526"/><rect x="814" y="324" width="40" height="72" fill="#2c5f42"/><rect x="860" y="324" width="40" height="72" fill="#2d784e"/><rect x="906" y="324" width="40" height="72" fill="#2b3f32"/><rect x="952" y="324" width="40" height="72" fill="#2b4c39"/><rect x="998" y="324" width="40" height="72" fill="#2b4c39"/><rect x="1044" y="324" width="40" height="72" fill="#2b3a30"/><rect x="1090" y="324" width="40" height="72" fill="#2a2526"/><rect x="1136" y="324" width="40" height="72" fill="#2d794f"/><rect x="1182" y="324" width="40" height="72" fill="#2c593f"/><rect x="1228" y="324" width="40" height="72" fill="#2d6f4a"/><rect x="1274" y="324" width="40" height="72" fill="#2b4636"/><rect x="1320" y="324" width="40" height="72" fill="#2a2526"/><rect x="1366" y="324" width="40" height="72" fill="#2a2526"/><rect x="1412" y="324" width="40" height="72" fill="#2a2526"/><rect x="1458" y="324" width="40" height="72" fill="#2a2526"/><rect x="1504" y="324" width="40" height="72" fill="#2c6344"/><rect x="1550" y="324" width="40" height="72" fill="#2a322c"/></svg>
+      <svg class="total" data-from="1" viewBox="0 0 1600 280"><path class="base" d="M400 210H1590"/><rect class="" x="400" y="155" width="40" height="55"/><rect class="" x="446" y="149" width="40" height="61"/><rect class="" x="492" y="113" width="40" height="97"/><rect class="" x="538" y="125" width="40" height="85"/><rect class="" x="584" y="116" width="40" height="94"/><rect class="" x="630" y="140" width="40" height="70"/><rect class="" x="676" y="126" width="40" height="84"/><rect class="" x="722" y="102" width="40" height="108"/><rect class="" x="768" y="179" width="40" height="31"/><rect class="" x="814" y="142" width="40" height="68"/><rect class="" x="860" y="113" width="40" height="97"/><rect class="" x="906" y="194" width="40" height="16"/><rect class="" x="952" y="160" width="40" height="50"/><rect class="" x="998" y="142" width="40" height="68"/><rect class="" x="1044" y="167" width="40" height="43"/><rect class="" x="1090" y="156" width="40" height="54"/><rect class="best" x="1136" y="30" width="40" height="180"/><rect class="" x="1182" y="148" width="40" height="62"/><rect class="" x="1228" y="112" width="40" height="98"/><rect class="" x="1274" y="107" width="40" height="103"/><rect class="" x="1320" y="169" width="40" height="41"/><rect class="" x="1366" y="193" width="40" height="17"/><rect class="" x="1412" y="185" width="40" height="25"/><rect class="" x="1458" y="177" width="40" height="33"/><rect class="" x="1504" y="130" width="40" height="80"/><rect class="" x="1550" y="166" width="40" height="44"/><text class="lab" x="100" y="180">합</text><text class="hit" x="1156" y="256">예측 암종</text></svg>
+      <p class="keep">설명용 그림. 가로 26칸이 암종, 값은 지어낸 것</p>
+      <p class="src">출처: 팀 구현 (lm_v6, V-213 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a12">
+      <p class="where"><b>3관 모델링</b>처음 보는 변이</p>
+      <div class="work"><p class="cap"><span>TP53의 처음 보는 변이 하나</span><b>가</b><b>나</b><b>다</b></p>
+      <p class="none"><span>같은 표기</span><i>기록 없음</i></p>
+      <p data-from="1"><span>가까운 자리 <small>× 0.6</small></span><b>+1.0</b><b>−0.2</b><b>−0.8</b></p>
+      <p data-from="1"><span>유전자와 종류 <small>× 0.4</small></span><b>+0.5</b><b>+0.5</b><b>−1.0</b></p>
+      <p class="tot" data-from="2"><span>더한 근거</span><b class="best">+0.80</b><b class="">+0.08</b><b class="">−0.88</b></p></div>
+      <p class="ans" data-from="3">예측: 암종 가</p>
+      <p class="keep">암종 가, 나, 다와 근거 값은 지어낸 예. 0.6과 0.4는 모델의 실제 값</p>
+      <p class="src">출처: 팀 구현 (lm_v6의 lookup, V-213z 기준)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a13">
+      <p class="where"><b>3관 모델링</b>처음 보는 유전자</p>
+      <div class="two w1"><p class="name"><i>lm</i>이름의 뜻 빌리기</p><div class="flow"><span>유전자 이름</span><em>→</em><span class="y">BiomedBERT</span><em>→</em><span class="g">숫자 64개</span></div><p>의생명 논문을 미리 읽은 모델<br><span class="sub">학습에 변이가 없던 유전자 154개</span></p></div>
+      <div class="two w2" data-from="1"><p class="name"><i>lmo</i>이름 가리고 연습하기</p><div class="mask"><i class="" style="--i:0"></i><i class="off" style="--i:1">모름</i><i class="" style="--i:2"></i><i class="" style="--i:3"></i><i class="" style="--i:4"></i><i class="off" style="--i:5">모름</i><i class="" style="--i:6"></i><i class="" style="--i:7"></i><i class="off" style="--i:8">모름</i><i class="" style="--i:9"></i></div><p>학습 때 유전자 이름의 30%를 가림<br><span class="sub">남은 단서로 맞히는 연습</span></p></div>
+      <p class="keep" data-to="0">효과는 확인하지 못함. 검증에서 해당 환자가 seed마다 5~21명뿐</p>
+      <p class="keep" data-from="1">리더보드에 낸 V-213에는 lmo가 없음</p>
+      <p class="src">출처: 팀 구현 (lm_v6, lm_onto), 팀 실험 기록</p>
+    </section>
+
+    <section class="scene" data-scene="3-a14">
+      <p class="where"><b>3관 모델링</b>효과</p>
+      <div class="score" data-to="0"><p class="cap">리더보드 Macro F1</p><div><p>표 모델 5개</p><p class="big">0.51105</p></div><div class="after"><p>변이 토큰 모델 10% 더함</p><p class="big">0.52316</p></div><p class="diff">+0.0121</p></div>
+      <div class="head" data-from="1">변이 유전자 4~29개에서 강함</div>
+      <svg class="bins" data-from="1" viewBox="0 0 1600 650"><path class="base" d="M0 570H1600"/><rect class="s" x="90" y="260.59999999999997" width="160" height="309.40000000000003"/><rect class="g" x="280" y="212.3" width="160" height="357.7"/><text class="v" x="170" y="240.59999999999997">44.2%</text><text class="v" x="360" y="192.3">51.1%</text><text class="n" x="265" y="630">변이 유전자 4~9개</text><rect class="s" x="620" y="272.5" width="160" height="297.5"/><rect class="g" x="810" y="220" width="160" height="350"/><text class="v" x="700" y="252.5">42.5%</text><text class="v" x="890" y="200">50.0%</text><text class="n" x="795" y="630">변이 유전자 10~29개</text><rect class="s" x="1150" y="113.59999999999997" width="160" height="456.40000000000003"/><rect class="g" x="1340" y="182.2" width="160" height="387.8"/><text class="v" x="1230" y="93.59999999999997">65.2%</text><text class="v" x="1420" y="162.2">55.4%</text><text class="n" x="1325" y="630">변이 유전자 30~99개</text></svg>
+      <p class="keep" data-to="0">같은 구성도 점수가 0.008 안팎 흔들림</p>
+      <p class="keep" data-from="1">교차검증 정확도. 회색은 표 모델 5개, 초록은 변이 토큰 모델 하나</p>
+      <p class="src" data-to="0">출처: 대회 리더보드 (S-016, V-213z)</p>
+      <p class="src" data-from="1">출처: 팀 실험 기록 (조회와 할인 전)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a15">
+      <p class="where"><b>3관 모델링</b>계산기로 안 된 것</p>
+      <div class="cards">
+      <div class="card " style="--i:0"><b>lmo까지<br>섞기</b><p class="m">제자리</p><p>교차검증 +0.019<br>리더보드 0.51089</p><em>섞지 않기로 함</em></div>
+      <div class="card wait" style="--i:1"><b>정답을 암종<br>트리로 바꾸기</b><p class="m">미착수</p><p>입력 변환과<br>근거표까지만 완성</p><em>다음 과제</em></div>
+      <div class="card wait" style="--i:2"><b>처음 보는<br>유전자의 효과</b><p class="m">미확인</p><p>검증할 환자가<br>seed마다 5~21명</p><em>더 큰 자료 필요</em></div>
+      </div>
+      <p class="keep">lmo를 20% 섞은 결과. 표 모델 5개의 리더보드 점수는 0.51105</p>
+      <p class="src">출처: 팀 실험 기록 (V-216, V-213)</p>
+    </section>
+
+    <section class="scene" data-scene="3-a16">
+      <p class="where"><b>3관 모델링</b>한 장 정리</p>
+      <div class="half h1"><small>온톨로지</small><p>묶음으로 읽고<br>위험을 가름</p></div>
+      <div class="half h2"><small>양변환 계산기</small><p>형식을 바꿔<br>처음 보는 변이를 추론</p></div>
+      <p class="next" data-from="1">다음 과제: 정답을 암종 트리로 바꿔 한 모델로</p>
+      <p class="keep">대회 최종 선택: [채움: 최종 선택]</p>
+      <p class="src">출처: 팀 설계</p>
+    </section>
+    <!-- ===== [붙임 2] 여기까지 ===== -->
+
+    <!-- ===== 붙일 묶음 2/3 시작: 섹션 ===== -->
+    <section class="scene pk" data-scene="3-31">
+      <p class="where"><b>3관 모델링</b>모델의 구성</p>
+      <h2 class="head">서로 다르게 배우는 부품들의 평균</h2>
+      <div class="parts"><p style="--i:0"><b>LR</b><span>18%</span></p>
+        <p style="--i:1"><b>LightGBM</b><span>18%</span></p>
+        <p style="--i:2"><b>CatBoost</b><span>18%</span></p>
+        <p style="--i:3"><b>MLP</b><span>18%</span></p>
+        <p style="--i:4"><b>TabM</b><span>18%</span></p>
+        <p class="lm" data-from="1"><b>w6 트랜스포머</b><span>10%</span></p></div>
+      <svg class="gather" viewBox="0 0 160 670" data-from="2"><path d="M0 50C90 50 70 73 160 73"/><path d="M0 164C90 164 70 73 160 73"/><path d="M0 278C90 278 70 73 160 73"/><path d="M0 392C90 392 70 73 160 73"/><path d="M0 506C90 506 70 73 160 73"/><path d="M0 620C90 620 70 73 160 73"/></svg>
+      <div class="steps3" data-from="2"><p><b>평균</b><span>비중대로<br>확률 섞기</span></p>
+        <p><b>조회 밖 할인</b><span>조회에 안 걸린<br>사실도 단서</span></p>
+        <p><b>쌍둥이 조회</b><span>기록이 같은<br>train 환자 찾기</span></p></div>
+      <p class="answer" data-from="2">암종 26개 가운데 하나</p>
+      <p class="keep">V-213 기준 비중. 최종 선택: <span class="fill">[채움: 최종 선택]</span></p>
+      <p class="src">출처: 최종 코드 final_submission_lm.py</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-32">
+      <p class="where"><b>3관 모델링</b>부품이 보는 것</p>
+      <h2 class="head">같은 환자를 여섯 가지 방식으로 읽기</h2>
+      <table class="c3a"><thead><tr><th>부품</th><th>보는 것</th><th>배우는 방식</th></tr></thead><tbody><tr><td>LR</td><td>유전자마다 변이 유무, 변이 수와 종류, 자주 나온 변이</td><td>단서마다 무게를 매겨 더하기</td></tr>
+        <tr><td>LightGBM</td><td>LR과 비슷한 표, 유전자별 변이 종류</td><td>조건을 이어 묻는 나무 쌓기</td></tr>
+        <tr><td>CatBoost</td><td>LightGBM과 같은 표</td><td>나무를 다른 방식으로 쌓기</td></tr>
+        <tr><td>MLP</td><td>유전자 벡터 128칸, 변이 요약</td><td>은닉층이 하나인 신경망</td></tr>
+        <tr><td>TabM</td><td>MLP와 같은 입력</td><td>작은 신경망 32개를 한꺼번에</td></tr>
+        <tr data-from="1" class="gold"><td>w6</td><td>변이 하나가 토큰 하나인 목록</td><td>트랜스포머 3층</td></tr></tbody></table>
+      <p class="src">출처: 최종 코드 final_submission_lm.py</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-33">
+      <p class="where"><b>3관 모델링</b>혼자와 함께</p>
+      <h2 class="head">혼자서는 많아야 0.55, 함께하면 0.60</h2>
+      <div class="bars"><p class="gold"><b>w6</b><i style="width:883px"></i><span>0.552</span></p>
+        <p><b>LightGBM</b><i style="width:875px"></i><span>0.547</span></p>
+        <p><b>CatBoost</b><i style="width:873px"></i><span>0.546</span></p>
+        <p><b>LR</b><i style="width:827px"></i><span>0.517</span></p>
+        <p><b>TabM</b><i style="width:825px"></i><span>0.515</span></p>
+        <p><b>MLP</b><i style="width:805px"></i><span>0.503</span></p></div>
+      <div class="bars two" data-from="1"><p><b>표 부품 다섯 평균</b><i style="width:954px"></i><span>0.596</span></p>
+        <p class="gold"><b>w6 10%를 더한 평균</b><i style="width:963px"></i><span>0.602</span></p></div>
+      <p class="keep">train 교차검증 Macro F1. 할인과 조회까지 똑같이 적용</p>
+      <p class="src">출처: 팀 실험 기록 (2026-12-24)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-34">
+      <p class="where"><b>3관 모델링</b>쌍둥이 조회</p>
+      <h2 class="head">기록이 글자까지 같으면 짝 암종으로 답하기</h2>
+      <div class="card a"><small>train 환자</small><p>유전자 A 변이 1</p>
+        <p>유전자 B 변이 2</p><b>기록된 암종 KIRC</b></div><p class="same">같은 기록</p><div class="card b"><small>새 환자</small><p>유전자 A 변이 1</p>
+        <p>유전자 B 변이 2</p><b>답 KIPAN</b></div>
+      <div class="jump" data-from="1"><p class="big">+0.080</p>
+        <p>쌍둥이 조회만 더한 Public<br>0.388에서 0.468로</p></div>
+      <div class="small" data-from="2"><b>조회 밖 할인</b><p>잘 걸리는 암종인데 안 걸렸다면<br>그 암종의 확률을 낮춤</p>
+        <p>Public 0.509에서 0.511로</p></div>
+      <p class="keep">설명용 가상 환자. 새 환자를 만나는 병원에서는 도움이 되지 않는 대회용 장치</p>
+      <p class="src">출처: 팀 제출 기록 S-005, S-007, S-015, S-016</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-35">
+      <p class="where"><b>3관 모델링</b>점수가 온 길</p>
+      <h2 class="head">Public 0.279에서 0.521까지</h2>
+      <div class="cols"><div style="--i:0" class=""><b>0.279</b><i style="height:293px"></i><span>기준선<br>LR 하나</span></div><div style="--i:1" class=""><b>0.388</b><i style="height:407px"></i><span>부품 셋<br>표기 정규화</span></div><div style="--i:2" class="hot"><b>0.468</b><i style="height:491px"></i><span>쌍둥이<br>조회</span></div><div style="--i:3" class=""><b>0.487</b><i style="height:512px"></i><span>유전자<br>벡터</span></div><div style="--i:4" class=""><b>0.498</b><i style="height:523px"></i><span>CatBoost<br>추가</span></div><div style="--i:5" class=""><b>0.509</b><i style="height:534px"></i><span>TabM<br>추가</span></div><div style="--i:6" class=""><b>0.511</b><i style="height:537px"></i><span>조회 밖<br>할인</span></div><div style="--i:7" data-from="1" class="gold"><b>0.521</b><i style="height:547px"></i><span>w6<br>10%</span></div></div>
+      <p class="keep">12-16부터 12-23까지, 오른 제출만 표시</p>
+      <p class="src">출처: 팀 제출 기록, Dacon Public 점수</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-36">
+      <p class="where"><b>3관 모델링</b>CV와 Public</p>
+      <h2 class="head">CV는 넷 다 올랐고 Public은 하나만 오름</h2>
+      <div class="pair"><u></u><div><b>S-022</b><small>LightGBM, MLP 교체</small><i class="cv"  style="left:900px;width:127px"></i><em class="cv"  style="left:1043px">+0.0058</em><i class="pub" data-from="1" style="left:784px;width:116px"></i><em class="pub" data-from="1" style="right:832px">-0.0053</em></div><div><b>V-208</b><small>새 부품 셋 추가</small><i class="cv"  style="left:900px;width:321px"></i><em class="cv"  style="left:1237px">+0.0146</em><i class="pub" data-from="1" style="left:528px;width:372px"></i><em class="pub" data-from="1" style="right:1088px">-0.0169</em></div><div><b>V-213</b><small>w6 10%</small><i class="cv"  style="left:900px;width:123px"></i><em class="cv"  style="left:1039px">+0.0056</em><i class="pub" data-from="1" style="left:900px;width:209px"></i><em class="pub" data-from="1" style="left:1125px">+0.0095</em></div><div><b>V-216n</b><small>w6와 다른 LM 추가</small><i class="cv"  style="left:900px;width:419px"></i><em class="cv"  style="left:1335px">+0.0191</em><i class="pub" data-from="1" style="left:896px;width:4px"></i><em class="pub" data-from="1" style="right:720px">-0.0002</em></div></div><p class="legend"><i class="cv"></i>CV<i class="pub" data-from="1"></i><span data-from="1">Public</span></p>
+      <p class="keep">S-016 대비 Macro F1 차. Public은 비슷한 구성끼리도 0.008쯤 흔들림</p>
+      <p class="src">출처: 팀 제출 기록과 실험 기록</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-37">
+      <p class="where"><b>3관 모델링</b>잣대 찾기</p>
+      <h2 class="head">train으로 만든 11판, 모두 Public과 반대</h2>
+      <div class="vx"><u></u><p><b>변이 위치 옮기기</b><i style="width:306px"></i><span style="left:1042px">+0.017</span></p>
+        <p><b>기준 아미노산 바꾸기</b><i style="width:270px"></i><span style="left:1006px">+0.015</span></p>
+        <p><b>변이 절반 지우기</b><i style="width:432px"></i><span style="left:1168px">+0.024</span></p>
+        <p><b>유전자 열 절반 지우기</b><i style="width:270px"></i><span style="left:1006px">+0.015</span></p>
+        <p><b>동의 변이 지우기</b><i style="width:288px"></i><span style="left:1024px">+0.016</span></p>
+        <p><b>원문 그대로</b><i style="width:252px"></i><span style="left:988px">+0.014</span></p>
+        <p><b>같은 치환 나열하기</b><i style="width:468px"></i><span style="left:1204px">+0.026</span></p>
+        <p><b>무관한 유전자 더하기</b><i style="width:468px"></i><span style="left:1204px">+0.026</span></p>
+        <p><b>처음 보는 유전자 14칸</b><i style="width:558px"></i><span style="left:1294px">+0.031</span></p>
+        <p><b>삽입·결실 1개</b><i style="width:342px"></i><span style="left:1078px">+0.019</span></p>
+        <p><b>삽입·결실 3개</b><i style="width:684px"></i><span style="left:1420px">+0.038</span></p>
+        <p class="pub" data-from="1"><b>Public</b><i style="width:173px"></i><span>-0.010</span></p></div>
+      <p class="keep">V-216n의 Macro F1에서 V-213의 Macro F1을 뺀 값. 11판은 조회에 걸리지 않은 환자만, Public은 test 전체</p>
+      <p class="src">출처: 팀 실험 기록 (2026-12-24 03:20)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-38">
+      <p class="where"><b>3관 모델링</b>닫은 실험</p>
+      <h2 class="head">해 보고 접은 것</h2>
+      <table class="c3b"><thead><tr><th>해 본 것</th><th>결과</th><th>배운 것</th></tr></thead><tbody><tr><td>약한 부품 눌러 두기, 온도 보정 등 33가지</td><td>모두 내림</td><td>단순한 평균이 단단함</td></tr>
+        <tr><td>암종마다 잘하는 부품 셋만 쓰기</td><td>-0.0127 (0/15)</td><td>혼자의 실력과 모둠의 몫은 다름</td></tr>
+        <tr><td>표기와 변이 종류 정리 규칙 묶음</td><td>-0.0014 (5/15)</td><td>이득이 보이지 않아 미제출</td></tr>
+        <tr><td>전문가 모델 셋의 의견 얹기</td><td>+0.0035 (11/15)</td><td>재료 하나만 빼도 손해라 보류</td></tr>
+        <tr><td>위치 번호 없이 쌍둥이 찾기</td><td>새로 찾은 환자 0</td><td>지금 규칙이 이미 다 찾음</td></tr>
+        <tr><td>두 암종만 골라 자료 늘리기</td><td>만들지 않음</td><td>암종 이름을 학습에 넣지 않는 팀 규칙</td></tr></tbody></table>
+      <p class="keep">V-213 대비 교차검증 차. 괄호는 15칸 가운데 오른 칸</p>
+      <p class="src">출처: 팀 실험 기록 (2026-12-23~24)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-39">
+      <p class="where"><b>3관 모델링</b>다시 읽은 규칙</p>
+      <h2 class="head">마지막 밤, 점수보다 먼저 본 것</h2>
+      <div class="quote"><p>"Test 데이터들의 모든 정보는 모두 '미래'로 간주하여<br>모델의 학습에 관여, 활용 할 수 없습니다."</p>
+        <p>Data Leakage의 예: "Test 데이터로부터 EDA를 진행한 결과(인사이트)를 전처리,<br>모델 학습에 적용하는 경우"</p></div>
+      <div class="asks" data-from="1"><p><b>1</b>그때 왜 넣었나</p>
+        <p><b>2</b>값은 어디서 왔나</p>
+        <p><b>3</b>train만으로<br>다시 정할 수 있나</p></div>
+      <p class="src">출처: 대회 참여서약서 6쪽 (2026-12-11), 팀이 옮긴 기록</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-40">
+      <p class="where"><b>3관 모델링</b>시간 순서</p>
+      <h2 class="head">w6는 train과 test를 비교한 뒤에 설계</h2>
+      <div class="tl"><p class=""><b>12-20 13:43</b><i></i><span>S-016 제출. w6는 아직 없음</span></p>
+        <p class="hot"><b>12-21 13:39</b><i></i><span>train과 test의 구조를 비교한 기록</span></p>
+        <p class="hot"><b>12-21 14:20</b><i></i><span>전화로 받은 안내 "어느 정도는 가능"을 적음</span></p>
+        <p class=""><b>12-21 16:47</b><i></i><span>첫 구조화 LM</span></p>
+        <p class=""><b>12-21 19:30</b><i></i><span>상한 ±2.5가 LM에 들어옴</span></p>
+        <p class=""><b>12-21 23:55</b><i></i><span>변이 수 상한 4.2</span></p>
+        <p class=""><b>12-22 21:17</b><i></i><span>w6 완성</span></p>
+        <p class=""><b>12-23 밤</b><i></i><span>V-213 제출, Public 0.521</span></p>
+        <p class=""><b>12-24 04:55</b><i></i><span>다시 배울 구성을 점수 보기 전에 확정</span></p></div>
+      <div class="note" data-from="1"><p>비교 기록이 안내 기록보다<br><b>41분 먼저</b></p>
+        <p class="sub">안내를 받은 시각<br><span class="fill">[채움: 12-21 시각]</span></p></div>
+      <p class="src">출처: git 커밋 시각, 팀 제출 기록</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-41">
+      <p class="where"><b>3관 모델링</b>받은 안내</p>
+      <h2 class="head">무엇을 어떻게 안내받았나</h2>
+      <table class="c3c"><thead><tr><th>날짜</th><th>내용</th><th>받은 방식</th></tr></thead><tbody><tr><td>12-16</td><td>행 단위 표기 정규화는 됨. 규칙은 HGVS 표준과 train만 보고</td><td>전해 들은 답</td></tr>
+        <tr><td>12-17</td><td>train 안의 쌍둥이 구조를 test 예측에 쓰는 것은 됨</td><td>전해 들은 답</td></tr>
+        <tr><td>12-19</td><td>train 행에 변이를 더하거나 빼는 증강은 "상관없을 것 같다"</td><td>조교의 구두 안내</td></tr>
+        <tr><td>12-21</td><td>test를 train과 함께 살펴보기는 "어느 정도는 가능"</td><td>전화로 받은 안내</td></tr>
+        <tr><td>12-21</td><td>한 칸의 같은 치환을 하나로 세는 규칙은 됨</td><td>전화로 받은 안내</td></tr>
+        <tr><td>12-21</td><td>똑같이 겨냥해 설정하면 부정행위, 모델이 찾으면 괜찮음</td><td>전화로 받은 안내</td></tr></tbody></table>
+      <p class="keep">운영진이나 조교가 직접 쓴 답은 기록에 없음. 글로 확인되는 운영진 문서는 참여서약서 하나</p>
+      <p class="src">출처: 팀 기록 AGENTS.md, 안내 정리 문서 (2026-12-24)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-42">
+      <p class="where"><b>3관 모델링</b>장치 다섯</p>
+      <h2 class="head">w6 안의 장치 다섯과 그 내력</h2>
+      <table class="c4a"><thead><tr><th>장치</th><th>하는 일</th><th>실제로 넣은 계기</th><th><span data-from="1">V-213s</span></th></tr></thead><tbody><tr><td>상한 (clip)</td><td>맞춘 값을 ±2.5에서 자르기</td><td>test 쪽 값이 튀는 것</td><td><span data-from="1" class="off">끔</span></td></tr>
+        <tr><td>사본 (noise)</td><td>변이 8~36개를 더한 사본과 같은 답 내기</td><td>test를 진단한 글</td><td><span data-from="1" class="off">끔</span></td></tr>
+        <tr><td>표기 고르기 (keep)</td><td>반복 표기 중 train에 많은 것 남기기</td><td>test 집계를 보고 고침</td><td><span data-from="1" class="off">끔</span></td></tr>
+        <tr><td>크기 (size)</td><td>변이 수를 4.2에서 자르기</td><td>test에서 본 현상의 해법</td><td><span data-from="1" class="off">끔</span></td></tr>
+        <tr><td>줄 세우기 (rank)</td><td>암종에 몰리는 변이 먼저 읽기</td><td>test에서 본 현상</td><td><span data-from="1" class="onn">남김</span></td></tr></tbody></table>
+      <p class="keep">괄호는 코드에서 부르는 이름. V-213z는 줄 세우기까지 끈 구성</p>
+      <p class="src">출처: lm_v6 출처 판정 문서 (2026-12-24 04:41)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-43">
+      <p class="where"><b>3관 모델링</b>계기와 근거</p>
+      <h2 class="head">나중에 찾은 논문이 처음의 계기를 바꾸지는 않음</h2>
+      <div class="two2"><div><small>사본 장치를 실제로 넣은 까닭 (12-21)</small><p>test를 진단한 글에서 나온 생각</p></div><div><small>나중에 찾은 근거 (12-24)</small><p>방법은 논문에 있음<br>8~36개와 세기 0.40의 근거는 없음</p></div></div>
+      <div class="zero" data-from="1"><p class="big">0<small>/ 66,960</small></p>
+        <p>상한 ±2.5에 걸린 train 학습 행<br>train으로는 이득도 손해도 잴 수 없는 장치</p></div>
+      <p class="src">출처: lm_v6 출처 판정 문서, Zheng 외 2016, Xie 외 2019</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-44">
+      <p class="where"><b>3관 모델링</b>끄고 다시 배우기</p>
+      <h2 class="head">구성을 먼저 정하고 점수는 나중에 보기</h2>
+      <table class="c4b"><thead><tr><th>구성</th><th>끈 장치</th><th>w6 단독 CV</th><th>섞은 CV, S-016 대비</th></tr></thead><tbody><tr><td>V-213</td><td>없음</td><td>0.505</td><td>+0.0056 (14/15)</td></tr>
+        <tr><td>V-213c</td><td>상한, 사본</td><td><span data-from="1">0.498</span></td><td><span data-from="1">+0.0049 (14/15)</span></td></tr>
+        <tr><td>V-213s</td><td>상한, 사본, 표기 고르기, 크기</td><td><span data-from="1">0.494</span></td><td><span data-from="1">+0.0018 (11/15)</span></td></tr>
+        <tr><td>V-213z</td><td>다섯 모두</td><td><span data-from="1">0.496</span></td><td><span data-from="1">+0.0024 (12/15)</span></td></tr></tbody></table>
+      <p class="keep">s는 12-24 04:55에 점수를 보기 전 확정. z는 07:30의 train 결과를 본 뒤 후보로 올림. 비중 90/10은 그대로</p>
+      <p class="src">출처: 밤 작업 지시 문서, V-213c, V-213s, V-213z 실행 기록</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-45">
+      <p class="where"><b>3관 모델링</b>최종 선택</p>
+      <h2 class="head">표 모델 5개와 변이 토큰 모델을 더한 모델</h2>
+      <table class="c5"><thead><tr><th>견준 것</th><th>S-016</th><th>V-213z</th></tr></thead><tbody><tr><td>구성</td><td>표 모델 5개</td><td class="onn">표 모델 5개 90%<br>변이 토큰 모델 10%</td></tr>
+        <tr><td>CV, S-016 대비</td><td>기준</td><td class="onn">+0.0024</td></tr>
+        <tr><td>Public</td><td>0.51105</td><td class="onn">0.52316</td></tr></tbody></table><p class="pick" data-from="1">최종 선택 V-213z<span class="why">교차검증과 리더보드 모두 표 모델 5개보다 높음</span></p>
+      <p class="keep">V-213z는 표 모델 5개의 평균에 0.9, 변이 토큰 모델에 0.1을 곱해 더함</p>
+      <p class="src">출처: 팀 제출 기록, V-213z 실행 기록</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-46">
+      <p class="where"><b>3관 모델링</b>임상 모드</p>
+      <h2 class="head">확신할 때만 답하는 별도 출력</h2>
+      <div class="tri"><p class="t1" style="width:230px"><b>확정</b>14.4%</p>
+        <p class="t2" style="width:451px"><b>감별</b>28.2%</p>
+        <p class="t3" style="width:919px"><b>불명</b>57.4%</p></div>
+      <div class="tritext"><p><b>확정</b>정확도 99.8%<br>대부분 쌍둥이 조회의 답</p>
+        <p><b>감별</b>후보 셋 안에<br>실제 암종 94.7%</p>
+        <p><b>불명</b>답하지 않고<br>추가 검사 권고</p></div>
+      <div class="danger" data-from="1"><p class="was"><span>모두 답하면</span><b>597건</b></p><i></i><p><span>확정만 답하면</span><b>1건</b></p><small>위험 혼동:<br>혈액암과 고형암,<br>뇌종양과 뇌 밖의 암을<br>뒤바꾸는 것 등</small></div>
+      <p class="keep">V-213, train 6,201명 교차검증. 위험 혼동은 팀 작업 기준이며 의사 검토 전. 제출 파일에는 쓰지 않음</p>
+      <p class="src">출처: 임상 모드 측정 기록 clinical_V-213.json (seed 42)</p>
+    </section>
+
+    <section class="scene pk" data-scene="3-47">
+      <p class="where"><b>3관 모델링</b>재현</p>
+      <h2 class="head">코드 하나로 처음부터 제출 파일까지</h2>
+      <div class="flow3"><p><b>train.csv</b></p><i></i><p class="code"><b>최종 코드</b><span>파일 하나, 1,744줄</span></p><i></i><p><b>제출 파일</b></p></div>
+      <div class="again" data-from="1"><div><p class="big">41<small>분</small></p>
+        <p>처음부터 끝까지 걸린 시간</p></div><div><p class="big">0<small>행</small></p>
+        <p>제출했던 V-213 파일과 다른 행<br>바이트까지 같음</p></div></div>
+      <p class="keep">RTX 5080, 계산 스레드 20개 고정. 최종 선택이 V-213이 아니면 <span class="fill">[채움: 다시 돌린 결과]</span></p>
+      <p class="src">출처: 최종 코드 재현 보고 REPORT.md (2026-12-24 04:53)</p>
+    </section>
+    <!-- ===== 붙일 묶음 2/3 끝 ===== -->
+
+    <!-- 시작과 마무리. 커튼, 로고 영상, 별, 크레딧은 js/cinema.js가 그린다 -->
+    <section class="scene" data-scene="start">
+      <!-- 커튼이 열린 뒤 나오는 팀 로고 영상. data-until은 화면이 검게 끝나 표지로 넘어가는 시각(초) -->
+      <video class="opening" data-until="10" src="img/opening.mp4" preload="auto" playsinline></video>
+      <canvas class="drape" width="1920" height="1080"></canvas>
+      <div class="wait" data-to="0"><i></i><img class="emblem" src="img/emblem.webp" alt=""><p>HAMSTER CINEMA</p></div>
+    </section>
+
+    <section class="scene" data-scene="4-1">
+      <p class="where"><b>마무리</b>후속 검증</p>
+      <p class="title">임상 적용 전 검증 네 단계</p>
+      <div class="road"><i class="n1">1</i><i class="n2" data-from="1">2</i><i class="n3" data-from="2">3</i><i class="n4" data-from="3">4</i><u style="left:400px"></u><u style="left:800px"></u><u style="left:1200px"></u><em>임상 적용</em></div>
+      <div class="steps">
+        <div class="step1"><small>입력 호환성</small><b>공통 유전자 260개로<br>줄인 입력</b><div class="panel505"></div><p>MSK-IMPACT 505개 중<br>이름이 같은 260개</p></div>
+        <div class="step2" data-from="1"><small>대상 환자</small><b>원발을 아는<br>전이암 검체</b><svg viewBox="-60 0 300 290"><g class="figure"><circle cx="88" cy="26" r="21"/><path d="M50 70C75.3 59.3 100.7 59.3 126 70L119 150C118.3 172.7 120 191.3 124 206H52C56 191.3 57.7 172.7 57 150Z"/><path class="limb" d="M48 78 34 136 28 190M128 78 142 136 148 190"/><path class="leg" d="M71 206 69 284M105 206 107 284"/></g><path class="lead" d="M106 92 78 142"/><circle class="origin" cx="108" cy="88" r="15"/><circle class="spread" cx="76" cy="146" r="15"/><path class="lead" d="M92 146H172"/><rect class="tube" x="172" y="118" width="36" height="78" rx="18"/><path class="fill" d="M175 150H205V178A15 15 0 0 1 175 178Z"/></svg><p>원발 조직과 다른<br>전이 검체에서의 성능</p></div>
+        <div class="step3" data-from="2"><small>대상 환자</small><b>나중에 원발이<br>밝혀진 환자</b><svg viewBox="-60 0 300 290"><g class="figure"><circle cx="88" cy="26" r="21"/><path d="M50 70C75.3 59.3 100.7 59.3 126 70L119 150C118.3 172.7 120 191.3 124 206H52C56 191.3 57.7 172.7 57 150Z"/><path class="limb" d="M48 78 34 136 28 190M128 78 142 136 148 190"/><path class="leg" d="M71 206 69 284M105 206 107 284"/></g><circle class="spread" cx="76" cy="146" r="15"/><circle class="open" cx="108" cy="88" r="24"/><circle class="origin late" cx="108" cy="88" r="15"/></svg><p>확진이 가능했던 환자에<br>한정된 정확도</p></div>
+        <div class="step4" data-from="3"><small>의료진 효용</small><b>끝내 원발을<br>모르는 환자</b><svg viewBox="-60 0 300 290"><g transform="translate(-52 62) scale(.72)"><g class="figure"><circle cx="88" cy="26" r="21"/><path d="M50 70C75.3 59.3 100.7 59.3 126 70L119 150C118.3 172.7 120 191.3 124 206H52C56 191.3 57.7 172.7 57 150Z"/><path class="limb" d="M48 78 34 136 28 190M128 78 142 136 148 190"/><path class="leg" d="M71 206 69 284M105 206 107 284"/></g><circle class="spread" cx="76" cy="146" r="19"/><circle class="open" cx="108" cy="88" r="27"/></g><g class="doctors"><circle cx="178" cy="60" r="19"/><path d="M144 122a34 34 0 0 1 68 0z"/><circle cx="162" cy="190" r="19"/><path d="M128 252a34 34 0 0 1 68 0z"/></g><rect class="tool" x="204" y="196" width="36" height="54" rx="5"/><path class="lead" d="M212 212H232M212 224H232M212 236H224"/></svg><p>전문의 단독과<br>도구 사용 비교</p></div>
+      </div>
+      <p class="keep">모두 아직 검증 전</p>
+      <p class="src">출처: 팀 제안, OncoKB 유전자 목록 (2026-12-22 조회)</p>
+    </section>
+
+    <section class="scene" data-scene="4-2">
+      <div class="front" data-to="0">
+        <img src="img/cover.webp" alt=""><i class="fade"></i>
+        <div class="last"><p>변이를 의미로<br>묶어 읽는 모델로<br>원발 불명암의<br><b>감별진단을 돕는</b><br>서비스 제안</p></div>
+        <p class="foot">Hamster Cinema<br>햄스터 그림: AI 생성</p>
+      </div>
+      <div data-from="1"><canvas class="stars" width="1920" height="1080"></canvas><canvas class="stars" width="1920" height="1080"></canvas></div>
+      <div class="view" data-from="1" data-to="1"><div class="plane"><div class="crawl" data-then="next"></div></div></div>
+      <div class="thanks" data-from="2"><img class="emblem" src="img/emblem.webp" alt=""><p>감사합니다</p><small>HAMSTER CINEMA</small></div>
+    </section>
+  </div>
+
+  <div id="cover" class="front">
+    <img src="img/cover.webp" alt=""><i class="fade"></i>
+    <div class="heading"><p>체세포 변이 기반<br><b>원발 암종</b> 추정</p><small>서비스 세 가지와 그 바탕이 되는<br>26개 암종 분류 모델</small><div class="crew"></div></div>
+    <p class="foot">2026-12-24</p>
+  </div>
+
+  <!-- 로비의 바닥글 -->
+  <div id="gate"><p class="title"></p><p class="host"><img src="img/oz.webp" alt="OZ"><span></span></p></div>
+
+  <div id="detail" hidden><img alt=""><p></p></div>
+  <div id="appendix" hidden><h2>부록</h2><div class="list"></div><p>화살표와 Enter로 열기, Esc로 돌아가기</p></div>
+  <p id="toast" hidden></p>
+</main>
+<script src="js/data.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/hall1.js"></script>
+<script src="js/hall2.js"></script>
+<script src="js/hall3.js"></script>
+<script src="js/credits.js"></script>
+<script src="js/music.js"></script>
+<script src="js/cinema.js"></script>
+<script src="js/stage.js"></script>
+</body>
+</html>

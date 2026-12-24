@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>발표자 창</title>
+<link rel="icon" href="data:,">
+<style>
+  @font-face { font-family: Pretendard; src: url('font/PretendardVariable.woff2') format('woff2'); font-weight: 45 920; font-display: block; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { display: grid; grid-template-rows: auto 1fr auto; background: #000; color: #F7F3EE; font: 24px/1.5 Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; }
+  header, footer { padding: 18px 28px; }
+  header { display: grid; grid-template-columns: 1fr auto; gap: 4px 40px; border-bottom: 2px solid #4A4244; }
+  h1 { font-size: 30px; font-weight: 600; }
+  h1 small { font-size: 24px; font-weight: 400; color: #B5ACA6; margin-left: 20px; }
+  #time { font-size: 40px; line-height: 1.1; text-align: right; font-variant-numeric: tabular-nums; }
+  #late { color: #F2C14E; font-weight: 600; }
+  .sub { color: #B5ACA6; }
+  .right { text-align: right; }
+  main { overflow: auto; padding: 18px 28px; }
+  main ul { padding-left: 26px; }
+  main li { margin-bottom: 8px; }
+  main h2 { font-size: 20px; font-weight: 400; color: #B5ACA6; margin: 10px 0 4px; }
+  footer { border-top: 2px solid #4A4244; }
+  footer b { color: #F2C14E; font-weight: 600; margin-right: 12px; }
+  #lost { color: #000; background: #F2C14E; padding: 6px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="where">발표 화면을 기다리는 중</h1>
+  <p id="time"></p>
+  <p class="sub" id="who"></p>
+  <p class="sub right"><span id="late"></span> <span id="goal"></span></p>
+</header>
+<main id="notes"></main>
+<footer>
+  <p id="lost" hidden>발표 화면과 끊김. 발표 화면에서 P를 다시 누르기</p>
+  <p class="sub"><b>지금</b><span id="now"></span></p>
+  <p><b>다음 키</b><span id="next"></span></p>
+</footer>
+<script src="js/data.js"></script>
+<script src="js/scenes.js"></script>
+<script src="js/notes.js"></script>
+<script src="js/say.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/presenter.js"></script>
+</body>
+</html>

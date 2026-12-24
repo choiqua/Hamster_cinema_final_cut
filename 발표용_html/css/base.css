@@ -1,0 +1,84 @@
+/* 글자, 색, 무대, 상세 화면. 색과 크기는 Design.md 4, 5절 */
+/* 한글, 영문, 숫자 모두 Pretendard. 폴더에 함께 있어 설치도 인터넷도 필요 없다 */
+@font-face { font-family: Pretendard; src: url('../font/PretendardVariable.woff2') format('woff2'); font-weight: 45 920; font-display: block; }
+:root {
+  --ink: #F7F3EE; --sub: #B5ACA6; --line: #4A4244; --paper: #F7F3EE; --on-paper: #171415;
+  --main: #A62B30; --accent: #F2C14E; --third: #F7F3EE; --gold: #F2C14E;
+  --mono: Consolas, Menlo, Pretendard, monospace;
+  --film: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='12'%3E%3Cpath fill='%233a3436' d='M0 0h20v12H0z'/%3E%3Crect x='5' y='3' width='10' height='6' rx='1.5'/%3E%3C/svg%3E");
+}
+[data-part="1"] { --main: #C43A3E; --accent: #F2C14E; --third: #F7F3EE; }
+[data-part="2"] { --main: #F07F33; --accent: #FFDDA6; --third: #6FC3DF; }
+[data-part="3"] { --main: #2FA866; --accent: #EDB02D; --third: #E0434A; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body { color: var(--ink); font: 40px/1.4 Pretendard, 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; word-break: keep-all; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: #000; user-select: none; }
+
+/* 스크린 */
+#screen { position: absolute; inset: 0; background: #000; transform-origin: 0 0; }
+.scene { position: absolute; inset: 0; display: none; }
+.scene.on { display: block; }
+/* 머리글과 바닥글 사이에 들어가게 관 안의 장면은 통째로 24px 올린다. 그래서 아래 셋의 top은 화면 자리보다 24 크다 */
+.scene:not([data-scene="start"], [data-scene="4-2"]) { top: -24px; bottom: 24px; }
+.scene > .where { position: absolute; left: 160px; top: 43px; font-size: 22px; line-height: 40px; color: var(--sub); }
+.scene > .where b { color: var(--main); font-weight: 600; margin-right: 12px; }
+
+/* 꼭 남길 표시와 출처 */
+.scene > .keep, .scene > .src { position: absolute; font-size: 28px; line-height: 40px; color: var(--sub); white-space: nowrap; }
+.scene > .keep { left: 160px; top: 986px; }
+.scene > .src { left: 0; right: 0; top: 1050px; text-align: center; font-size: 22px; }
+
+/* 머리글과 바닥글. 경계는 PPT와 같은 얇은 필름 띠. #frame은 관 안, #gate는 로비 */
+#frame, #gate { position: absolute; inset: 0; pointer-events: none; font-size: 22px; line-height: 40px; color: var(--sub); white-space: nowrap; visibility: hidden; }
+#frame { background: var(--film) 0 62px / 20px 12px repeat-x, var(--film) 0 1008px / 20px 12px repeat-x; }
+#gate { top: 1008px; background: var(--film) 0 0 / 20px 12px repeat-x, #000; }
+#stage:is([data-place="hall"], [data-scene="4-1"]) #frame { visibility: inherit; }
+#stage[data-place="lobby"] #gate { visibility: visible; }
+#frame p, #gate p { position: absolute; }
+#frame :is(.topic, .host) { top: 19px; }
+#frame :is(.team, .page) { top: 1026px; }
+#gate p { top: 18px; }
+#frame .topic { left: 0; right: 0; text-align: center; }
+#frame .team, #gate .title { left: 160px; }
+#frame .page, .host { right: 160px; }
+.host { display: flex; align-items: center; gap: 12px; color: var(--ink); }
+.host img { height: 22px; display: block; }
+.big { font-size: 200px; line-height: 1; font-weight: 300; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sub { color: var(--sub); }
+
+/* 박자에 따라 나타나고 사라지는 것 */
+[data-from], [data-to] { opacity: 0; pointer-events: none; }
+[data-from].in, [data-to].in { opacity: 1; pointer-events: auto; }
+/* 앞의 글이 먼저 사라지고 나서 새 글이 나온다. 함께 바뀌면 두 글이 겹쳐 비친다 */
+.live [data-from], .live [data-to] { transition: opacity .2s; }
+.live .in:is([data-from], [data-to]) { transition: opacity .4s .2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes appear { from { opacity: 0; } }
+
+/* 아직 만들지 않은 장면 (작업 4~7에서 하나씩 사라진다) */
+.todo .box { position: absolute; inset: 110px 160px; border: 2px solid var(--line); background: #1d1a1b; display: grid; place-content: center; text-align: center; gap: 20px; }
+.todo .box strong { font-size: 96px; font-weight: 600; }
+.todo .box span { font-size: 56px; }
+.todo .box small { font-size: 28px; color: var(--sub); }
+
+/* 상세 화면과 부록 목록 */
+#detail, #appendix { position: absolute; inset: 0; background: #000; }
+#detail img { width: 100%; height: 100%; display: block; }
+#detail p { position: absolute; right: 24px; top: 12px; font-size: 24px; color: var(--sub); background: #000; padding: 2px 12px; }
+#appendix { padding: 90px 160px; }
+#appendix h2 { font-size: 56px; font-weight: 600; margin-bottom: 30px; }
+#appendix .list { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(7, 96px); grid-auto-flow: column; column-gap: 60px; }
+#appendix button { text-align: left; font-size: 34px; border-bottom: 2px solid var(--line); padding: 0 16px; color: var(--sub); }
+#appendix button b { display: inline-block; width: 64px; color: var(--gold); font-weight: 600; }
+#appendix button.on { color: var(--on-paper); background: var(--paper); }
+#appendix button.on b { color: var(--main); }
+#appendix p { margin-top: 28px; font-size: 28px; color: var(--sub); }
+
+#toast { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); font-size: 28px; padding: 14px 32px; background: var(--paper); color: var(--on-paper); white-space: nowrap; }
+
+/* ?still: 완성된 화면만 */
+.still *, .still *::before, .still *::after { transition: none !important; animation: none !important; }

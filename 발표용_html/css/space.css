@@ -1,0 +1,68 @@
+/* 로비와 카메라. 무엇이 보이는지는 #stage의 data-place가 정하고, 드나드는 움직임은 camera.js가 잠깐 덮어쓴다 */
+#lobby, .photo, #cover { position: absolute; inset: 0; visibility: hidden; overflow: hidden; }
+#lobby { transform-origin: 0 0; }
+.reel { position: absolute; inset: 0; width: 1920px; height: 1080px; visibility: hidden; transform-origin: 0 0; }
+#black { position: absolute; inset: 0; background: #000; opacity: 0; visibility: hidden; }
+#stage[data-place="lobby"] #lobby { visibility: visible; }
+#stage[data-place="lobby"] #screen { visibility: hidden; }
+#stage[data-scene="start"][data-beat="1"] #cover { visibility: visible; }
+
+/* 벽과 바닥 */
+.wall { position: absolute; inset: 0 0 130px;
+  background:
+    linear-gradient(#000 0, transparent 45%, rgba(0,0,0,.55) 100%),
+    repeating-linear-gradient(90deg, #160c0e 0 6px, #0d0809 6px 94px, #050304 94px 96px); }
+.wall::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 14px; background: linear-gradient(#5d4a24, #1c1509); }
+.floor { position: absolute; left: 0; right: 0; bottom: 0; height: 130px; background: linear-gradient(#2a0b0e, #4d1318 60%, #3a0e12); }
+.floor::before { content: ''; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.28) 0 2px, transparent 2px 160px); transform: perspective(300px) rotateX(45deg) scale(1.9); transform-origin: 50% 0; }
+
+/* 간판 */
+.sign { position: absolute; top: 58px; left: 0; right: 0; display: flex; align-items: center; justify-content: center; gap: 44px; font-size: 56px; line-height: 1.2; font-weight: 300; color: var(--gold); }
+.sign span { letter-spacing: .34em; margin-right: -.34em; }
+.sign::before, .sign::after { content: ''; width: 260px; height: 2px; background: linear-gradient(90deg, transparent, #8d713a); }
+.sign::after { transform: scaleX(-1); }
+
+/* 포스터 */
+.poster { position: absolute; top: 190px; width: 460px; height: 760px; text-align: center; }
+.poster[data-hall="1"] { left: 170px; }
+.poster[data-hall="2"] { left: 730px; }
+.poster[data-hall="3"] { left: 1290px; }
+.poster .frame { position: absolute; left: 30px; top: 0; width: 400px; height: 540px; overflow: hidden; background: #000; }
+.poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.poster[data-hall="1"] .frame > img { object-position: 45% 50%; }
+.poster[data-hall="2"] .frame > img { object-position: 86% 50%; }
+.poster[data-hall="3"] .frame > img { object-position: 25% 50%; }
+.poster .edge { position: absolute; inset: 0; border: 3px solid var(--gold); opacity: .35; }
+.poster .shade { position: absolute; inset: 0; background: #000; }
+/* 상영 전의 관에 마우스를 올리면 뒤에서 그 관의 색으로 조명이 비친다 */
+.poster .silhouette { position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(ellipse 62% 52% at 50% 52%, var(--glow), transparent) #000; }
+.poster .silhouette img { position: absolute; left: 24px; top: 60px; width: 352px; height: 420px; object-fit: contain; object-position: 50% 50%; }
+.poster[data-hall="1"] { --glow: #C0353A; }
+.poster[data-hall="2"] { --glow: #F07F2E; }
+.poster[data-hall="3"] { --glow: #2FA866; }
+.poster:not([data-state="closed"]):hover .silhouette { opacity: 1; }
+.poster .light { position: absolute; left: -90px; right: -90px; top: -74px; bottom: 40px; opacity: 0;
+  background: radial-gradient(ellipse 50% 50% at 50% 46%, rgba(242,193,78,.30), rgba(242,193,78,.10) 60%, transparent); }
+.poster .ended { position: absolute; left: 0; right: 0; top: 50%; margin-top: -40px; height: 80px; line-height: 76px; font-size: 40px; font-weight: 600; letter-spacing: .2em;
+  background: #000; border: solid #8d713a; border-width: 2px 0; opacity: 0; }
+.poster strong { position: absolute; left: 0; right: 0; top: 556px; font-size: 48px; line-height: 1.2; font-weight: 600; opacity: .55; }
+.poster em { position: absolute; left: 0; right: 0; top: 618px; font-size: 32px; line-height: 1.3; font-style: normal; opacity: .55; }
+.poster small { position: absolute; left: 50%; top: 670px; width: 180px; margin-left: -90px; font-size: 28px; line-height: 40px; color: #000; background: var(--gold); font-weight: 600; opacity: 0; }
+.poster[data-state="lit"] :is(.light, .edge, strong, em, small) { opacity: 1; }
+.poster[data-state="closed"] .shade { opacity: .78; }
+.poster[data-state="closed"] .ended { opacity: 1; }
+/* 카메라가 로비로 돌아온 뒤에 불이 바뀐다. 로비가 가려져 있을 때 돌면 다음 키를 삼키므로 로비에서만 */
+.live[data-place="lobby"] .poster :is(.light, .edge, .shade, .ended, strong, em, small) { transition: opacity .6s 1.4s; }
+
+/* 사진 속으로 */
+.shot { position: absolute; left: 0; width: 1920px; transform-origin: 0 0; }
+.shot img { width: 100%; display: block; }
+.photo[data-hall="1"] .shot { top: -190px; }
+.photo[data-hall="2"] .shot { top: -60px; }
+.photo[data-hall="3"] .shot { left: -20px; top: -10px; width: 1960px; }
+.dim { position: absolute; inset: 0; background: #000; opacity: 0; }
+.photo[data-hall="1"] .dim { background: radial-gradient(ellipse 26% 30% at 16% 1%, transparent 30%, #000 100%); }
+.photo[data-hall="2"] .dim { clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 3.5% 4.9%, 59.9% 12.2%, 58% 71.5%, 5% 80.3%, 3.5% 4.9%); }
+.photo[data-hall="3"] .dim { background: radial-gradient(ellipse 27% 42% at 80% 42%, transparent 55%, #000 100%); }
+
