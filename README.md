@@ -24,6 +24,9 @@ python final_submission_lm.py --data <자료 폴더>
 - 제출 파일은 `<자료 폴더>/submission_<후보>.csv`로 나온다. 기본 후보는 V-213z다. `--out`으로 경로를 바꾼다.
 - `--quick`은 train 앞 1,500행과 seed 하나로 끝까지 도는지만 본다.
 - 나머지 인자는 `python final_submission_lm.py --help`에 있다.
+- 처음 실행할 때 사전학습 모델 BiomedBERT를 Hugging Face에서 받으므로 인터넷이 필요하다. 받아 둔 캐시가 있으면 그것을 쓴다.
+- 재현 기준 장비(RTX 5080)에서 처음부터 끝까지 약 35분 걸렸고, 제출한 파일과 바이트까지 같은 파일이 나왔다. 그 파일의 sha256은 `7fe25210ee227fc13e3ae5fdcd5632f8d3236183d2520b4fbe8c8f58ad0b51fe`다. GPU와 BLAS 계산은 seed를 고정해도 장비마다 조금 다르다. 라이브러리 버전은 코드 머리말에 있다.
+- 노트북은 커널을 새로 시작하고 위에서부터 모두 실행한다.
 
 ## 근거자료
 
