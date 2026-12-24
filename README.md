@@ -41,4 +41,4 @@ python final_submission_lm.py --data <자료 폴더>
 
 ## 코드 머리말이 가리키는 문서
 
-`final_submission_lm.py` 머리말은 `April/handoff/work_t1g/S2_organizer_answers.md`와 `April/handoff/work_t1g/provenance_lm_v6_sources.md`를 근거로 든다. 두 문서는 팀의 비공개 저장소에 있고 이 저장소에는 싣지 않았다.
+`final_submission_lm.py` 머리말은 `April/handoff/work_t1g/S2_organizer_answers.md`와 `April/handoff/work_t1g/provenance_lm_v6_sources.md`를 근거로 든다. 두 문서는 이 저장소에 싣지 않았고 팀이 따로 보관한다.
