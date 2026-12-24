@@ -1,0 +1,41 @@
+# 햄스터시네마 최종 제출본
+
+OZ 부트캠프 해커톤 "암환자 유전체 데이터의 변이 정보를 활용한 암종 분류 AI 모델 개발"에 6조 햄스터시네마가 낸 최종 제출본이다.
+
+## 들어 있는 것
+
+| 경로 | 내용 |
+|---|---|
+| `final_submission_lm.py` | 최종 코드. 최종 모델 V-213z를 train.csv로 학습하고 제출 CSV를 쓴다 |
+| `final_submission_lm.ipynb` | 같은 코드를 담은 노트북 |
+| `6조_햄스터시네마_발표PPT.pptx` | 발표 PPT |
+| `발표용_html/` | 발표 html. `index.html`을 Chrome이나 Edge로 연다 |
+| `근거자료/` | 코드와 발표에 쓴 문헌과 자료의 출처 |
+
+대회 자료(train.csv, test.csv)는 이 저장소에 없다.
+
+## 코드 실행
+
+```
+python final_submission_lm.py --data <자료 폴더>
+```
+
+- `--data`는 train.csv, test.csv, sample_submission.csv가 있는 폴더다. 주지 않으면 `/data`를 읽고, 그 폴더가 없으면 `./data`를 읽는다.
+- 제출 파일은 `<자료 폴더>/submission_<후보>.csv`로 나온다. 기본 후보는 V-213z다. `--out`으로 경로를 바꾼다.
+- `--quick`은 train 앞 1,500행과 seed 하나로 끝까지 도는지만 본다.
+- 나머지 인자는 `python final_submission_lm.py --help`에 있다.
+
+## 근거자료
+
+| 파일 | 내용 |
+|---|---|
+| `근거자료/참고문헌.md` | 발표와 코드에 쓴 문헌, 지침, 자료의 목록과 주소 |
+| `근거자료/출처_5_문헌_다섯갈래.html` | 언어 모델 부품 lm_v6의 장치와 같은 방법을 다룬 문헌. 논문마다 해당 문장, 같은 점, 다른 점을 적었다 |
+
+- 아미노산 성질 묶음의 출처는 Gong과 Blundell의 2010년 논문이다. 운영진 답(2026-12-24)에 따라 `final_submission_lm.py` 878행부터 적었다.
+- `출처_5_문헌_다섯갈래.html`의 문헌은 2026-12-24에 찾은 것이다. 장치를 넣은 경위는 `final_submission_lm.py` 머리말의 "규칙의 경위"에 있다.
+- 논문 본문 파일은 저작권 때문에 싣지 않고 주소만 적었다.
+
+## 코드 머리말이 가리키는 문서
+
+`final_submission_lm.py` 머리말은 `April/handoff/work_t1g/S2_organizer_answers.md`와 `April/handoff/work_t1g/provenance_lm_v6_sources.md`를 근거로 든다. 두 문서는 팀의 비공개 저장소에 있고 이 저장소에는 싣지 않았다.
