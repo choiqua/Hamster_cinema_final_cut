@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>포트폴리오: 김영화 (movie)</title><style>body{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;max-width:1040px;margin:28px auto;padding:0 20px;line-height:1.7;color:#1b1b1b}h1{font-size:28px;margin:0 0 6px}h2{font-size:19px;margin-top:38px;border-bottom:2px solid #1f3a5f;padding-bottom:4px;color:#1f3a5f}h3{font-size:16px;margin:20px 0 4px}p.lead{font-size:16.5px;color:#333;margin:6px 0 14px}table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}th,td{border:1px solid #c8c8c8;padding:7px 9px;vertical-align:top;text-align:left}th{background:#f1f1f1}td.k{width:17%;font-weight:600}td.n{white-space:nowrap}li{margin:4px 0}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.card{border:1px solid #c9d3e0;border-radius:8px;padding:12px 14px;background:#f6f9fc}.card b{display:block;font-size:23px;color:#1f3a5f;line-height:1.25}.card span{font-size:13px;color:#444}.tags{margin:8px 0 0}.tags span{display:inline-block;font-size:12.5px;border:1px solid #9aa9bd;border-radius:12px;padding:1px 10px;margin:3px 4px 0 0;color:#2a3f5c;background:#fff}.small{font-size:13px;color:#555}svg text{font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif}code{font-size:13px}a{color:#1f4f8f}.up{color:#1b5e20;font-weight:600}.dn{color:#8c1d18;font-weight:600}@media(max-width:760px){.cards{grid-template-columns:repeat(2,1fr)}}</style></head><body>
+<h1>암종 분류 모델의 피처 실험과 서비스 제안</h1>
+<p class="lead">OZ 부트캠프 해커톤, 6조 햄스터시네마. 김영화입니다. 피처 실험과 진단, 발표 화면 제작, 1관 서비스 제시 발표를 맡았습니다. 작업자 이름은 movie입니다.</p>
+<table><tr><th>항목</th><th>내용</th></tr><tr><td class="k">기간</td><td>2026-12-16부터 12-24까지</td></tr><tr><td class="k">팀</td><td>세 명. 정재영(popcorn), 김영화(movie), 박진섭(hamster). 발표는 세 관으로 나눴고 저는 1관 서비스 제시를 발표했습니다</td></tr><tr><td class="k">맡은 일</td><td>피처 실험과 진단, 문헌 조사, 보조 세션 usagi 운영, 발표 화면과 PPT 제작, 1관 발표</td></tr><tr><td class="k">과제</td><td>환자 한 명의 유전자 4,384개 변이 기록으로 암종 라벨 26개 가운데 하나를 고릅니다. train 6,201명, test 2,546명, 평가는 Macro F1입니다</td></tr><tr><td class="k">결과</td><td>팀 Public Macro F1 0.279에서 0.523. 제가 낸 암종별 근거 점수 피처가 그 가운데 +0.051을 올렸습니다</td></tr></table>
+<div class="tags"><span>Python</span><span>scikit-learn</span><span>LightGBM</span><span>PyTorch</span><span>Optuna</span><span>LLM LoRA 탐침</span><span>pytest</span><span>HTML, CSS, JavaScript</span><span>Claude, Gemini, Codex 협업</span></div>
+
+<div class="cards">
+<div class="card"><b>+0.051</b><span>암종별 근거 점수 피처를 넣은 제출의 Public 상승폭. 0.388에서 0.438</span></div>
+<div class="card"><b>485줄</b><span>제 번호 범위로 남긴 실험 기록. 보조 세션 usagi의 176줄은 따로입니다</span></div>
+<div class="card"><b>12건 가운데 0건</b><span>12-21 새벽에 돌린 탐침 가운데 문턱을 넘은 수. 닫은 이유를 모두 적었습니다</span></div>
+<div class="card"><b>1,709건 가운데 9건</b><span>FDA가 허가한 AI 의료기기 가운데 유전체 자료를 쓰는 것. 1관 발표의 출발점</span></div>
+</div>
+
+<h2>제가 한 일</h2>
+<h3>1. 암종별 근거 점수 피처로 점수를 올리고, 어디서 올랐는지 나눠 봤습니다</h3>
+<p>변이가 적은 환자에서 잃는 점수를 되찾으려고 유전자마다 암종 26개의 근거 점수를 만들었습니다. 나이브 베이즈의 로그오즈를 학습 구간 안에서만 계산해 피처로 넣는 방식입니다. 세 모델 평균의 교차검증이 0.481에서 0.522로 올랐고 15칸이 모두 올랐습니다. 안 쓴 seed 세 개로 다시 재도 +0.037이었습니다. 제출하니 Public이 0.388에서 0.438이 됐습니다.</p>
+<p>오른 곳을 나눠 보니 이득은 거의 모두 쌍둥이 행에서 나왔습니다. 쌍둥이는 변이 목록이 똑같은데 라벨만 다른 환자입니다. 쌍둥이 정확도는 0.142에서 0.747로 올랐는데 쌍둥이를 뺀 F1은 0.505에서 0.490으로 내렸습니다. 저장해 둔 예측으로 짝이 있으면 짝 라벨로 답하는 규칙을 사전 등록 없이 가늠해 보니 0.546이 나왔고, 같은 날 팀장이 쌍둥이 조회를 정식 단계로 만들었습니다. 이때부터 팀은 전체 점수 옆에 쌍둥이를 뺀 점수를 같이 적었습니다.</p>
+<h3>2. 부품 하나가 오른다고 결합이 오르지 않는다는 것을 숫자로 정리했습니다</h3>
+<p>피처의 크기를 맞추자 LR은 0.415에서 0.452로, MLP는 0.427에서 0.452로 올랐습니다. 그런데 세 모델을 평균하면 +0.0027에 그쳤습니다. 새 LR이 LightGBM과 같은 답을 내는 비율만 0.543에서 0.624로 늘었기 때문입니다. 그 뒤 팀 전체 기록으로 같은 표를 다시 만들었습니다. 있던 부품을 고친 일곱 건 가운데 결합이 문턱을 넘은 것은 없었고, 넘은 것은 새 계열인 CatBoost 하나였습니다. 같은 계열 부품에 장비 시간을 더 쓰려면 근거를 숫자로 먼저 적는다는 규칙을 남겼습니다.</p>
+<h3>3. 교차검증과 Public의 차이를 설명하려는 가설을 재서 닫았습니다</h3>
+<p>관계없는 유전자의 변이를 검증 행에 붙이면 점수가 크게 내립니다. 절반의 행에 붙였을 때 기준선 LR은 0.061, 세 모델 평균은 0.108, 근거 점수를 넣은 판은 0.125 내렸습니다. 이것이 Public이 낮은 까닭인지 보려고 결과를 보기 전에 결정 규칙을 적었습니다. 실제 차이는 좋은 모델일수록 작은데 이 시험은 좋은 모델일수록 크게 내렸습니다. 순서가 반대라서 원인이 아니라고 닫았습니다. 약점이 크다는 것과 그 약점이 실제로 일어난다는 것은 다른 주장이라는 점을 배웠습니다.</p>
+<p>쌍둥이 조회가 점수를 얼마나 받치는지도 쟀습니다. 조회에 걸린 행은 790행으로 12.7%입니다. 이 행들이 하나도 안 걸린다고 치면 교차검증이 0.596에서 0.520으로 내립니다.</p>
+<h3>4. 하룻밤에 탐침 열두 건을 돌리고 모두 닫았습니다</h3>
+<p>12-21 새벽에 남은 방향을 한 번에 쟀습니다.</p>
+<table><tr><th>갈래</th><th>잰 것</th><th>결과</th></tr><tr><td class="k">언어모델</td><td>7B LLM에 직접 묻기, LLM이 정한 유전자 범주, 문장 임베딩 부품</td><td>LLM 정확도 0.031로 우연 0.038보다 낮음. 범주는 −0.008, 임베딩 부품은 단독 0.351</td></tr><tr><td class="k">유전자 묶기</td><td>기능 범주, 임베딩 군집, 이름 가족, 스펙트럼 군집, 스펙트럼 전용 부품</td><td>다섯 번 모두 내림. −0.0006에서 −0.018</td></tr><tr><td class="k">행마다 고르기</td><td>묶음별 심사위원 팀, 자신 없는 행에만 적용, 상위 두 클래스 심판, 쌍둥이 행 가중 낮추기</td><td>−0.0004에서 −0.016</td></tr><tr><td class="k">분산 줄이기</td><td>유전자 하나를 빼고 여러 번 예측해 평균</td><td>+0.0006, 15칸 가운데 11칸. 문턱 아래라 기록만</td></tr></table>
+<p>문턱을 넘은 것은 없었습니다. 종합 문서에 남은 길은 교차검증과 Public의 차이 쪽이라고 적었는데, 박진섭 님이 제출 기록으로 반박했고 제가 숫자를 확인한 뒤 그 추론을 철회했습니다.</p>
+<h3>5. 드물게 다시 나오는 변이를 세는 피처를 만들었습니다</h3>
+<p>행의 변이 가운데 다른 학습 환자 한 명에서 네 명에게만 다시 나온 것의 수를 세는 피처입니다. 처음에는 다른 장비에서 부품을 다시 학습한 차이가 섞여 기각됐습니다. LR, LightGBM, CatBoost에만 넣는 판은 개발 seed에서 +0.0025, 봉인 seed에서 +0.0033으로 채택 기준을 넘었습니다. 조회 밖 행의 점수가 제출 자격에 못 미쳐서 제출 후보로는 올리지 않았습니다.</p>
+<h3>6. 보조 세션 usagi를 따로 돌렸습니다</h3>
+<p>12-19부터 usagi라는 보조 세션에 최종 재현 파일 점검과 결합 실험을 맡겼습니다. usagi가 따로 양수였던 변경 넷을 묶은 판은 개발 seed +0.0058, 봉인 seed +0.0077로 채택 기준을 넘었고 팀이 제출했습니다. Public은 0.5058로 그때 최고보다 0.0053 낮았습니다.</p>
+<h3>7. 발표 화면을 만들고 1관을 발표했습니다</h3>
+<p>영화관 형식의 발표 html을 만들었습니다. 발표자 창과 리모컨, PPT, 팀 전체 대본의 첫 판도 만들었습니다. 3관 장면 여덟 개는 팀장이 만들어 넣었습니다.</p>
+<p>1관에서는 모델이 의료제품이 되려면 무엇을 넘어야 하는지를 말했습니다. FDA가 허가한 AI 의료기기 1,709건 가운데 영상의학을 빼면 414건이 남고, 유전체 자료를 쓰는 것은 저희가 세어 보니 9건입니다. 어려운 까닭 세 가지에 제안 세 가지를 맞췄습니다. 원발 불명암 진단 보조, 변이 분석 결과 화면, 예측 보류 장치입니다. 점수가 낮은 20%를 보류하면 실제 암종이 후보 셋 안에 든 비율이 76.4%에서 83.2%로 오른다는 숫자와, 맞는 후보도 함께 가려진다는 비용을 같이 말했습니다.</p>
+<h3>8. 문헌을 조사했습니다</h3>
+<p>첫날에 체세포 변이로 암종을 분류한 연구의 피처, 전처리, 암종별 변이 특징을 문서 열 개로 정리했습니다. 대회 중반에는 딥러닝 부품 논문 여섯 편을 읽고 팀에 정리해 올렸습니다.</p>
+
+<h2>틀린 것과 고친 것</h2>
+<table><tr><th>무엇</th><th>어떻게 됐나</th><th>배운 것</th></tr><tr><td class="k">첫 진단이 착시였음</td><td>LightGBM이 변이가 적은 환자에서 약하다고 봤는데, 쌍둥이를 빼고 다시 세니 그 차이가 사라졌습니다</td><td>전체 점수가 움직이면 어느 행에서 움직였는지 먼저 나눕니다</td></tr><tr><td class="k">부품 점수를 믿음</td><td>부품이 +0.025에서 +0.037 올랐는데 결합은 +0.0027이었습니다</td><td>판정은 늘 결합 점수로 합니다</td></tr><tr><td class="k">장비 차이가 섞임</td><td>다른 장비에서 부품을 다시 학습해 재서 피처 효과가 −0.0017만큼 깎였습니다</td><td>기준과 후보는 같은 장비에서 학습한 부품으로 비교합니다</td></tr><tr><td class="k">봉인까지 넘긴 묶음이 Public에서 내림</td><td>개발 +0.0058, 봉인 +0.0077인 묶음이 Public에서는 −0.0053이었습니다</td><td>많은 행을 뒤섞어 얻은 작은 이득은 Public에서 흔들립니다</td></tr><tr><td class="k">근거가 약한 추론을 종합 문서에 적음</td><td>남은 길을 잘못 짚었고 팀원의 반박을 받아 철회했습니다</td><td>추론은 팀 기록의 숫자와 맞춰 본 뒤에 적습니다</td></tr></table>
+
+<h2>직접 볼 수 있는 것</h2>
+<table><tr><th>무엇</th><th>어디</th></tr><tr><td class="k">발표</td><td><a href="발표용_html/index.html">발표용_html/index.html</a>. Chrome이나 Edge로 엽니다</td></tr><tr><td class="k">팀 포트폴리오</td><td><a href="포트폴리오_팀.html">포트폴리오_팀.html</a></td></tr><tr><td class="k">전체 과정</td><td><a href="최종보고서.html">최종보고서.html</a></td></tr><tr><td class="k">최종 코드</td><td><a href="final_submission_lm.py">final_submission_lm.py</a></td></tr></table>
+<p class="small">서비스 제안은 개발하거나 임상에서 검증한 것이 아닙니다. 실험 숫자는 팀의 실험 기록에서 옮겼고 교차검증 값입니다.</p>
+</body></html>
